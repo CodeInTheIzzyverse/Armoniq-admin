@@ -89,9 +89,9 @@ describe('ProductsTable and Milestone 4 UI Primitives', () => {
 					onChange={onSwitch}
 				/>
 				<Pagination
-					page={2}
-					totalPages={5}
-					totalItems={48}
+					page={4}
+					totalPages={8}
+					totalItems={78}
 					limit={10}
 					onPageChange={onPageChange}
 				/>
@@ -103,15 +103,21 @@ describe('ProductsTable and Milestone 4 UI Primitives', () => {
 		).toBeInTheDocument();
 		await user.click(screen.getByRole('button', { name: 'Archive' }));
 		expect(onConfirm).toHaveBeenCalledTimes(1);
+		await user.click(screen.getByRole('button', { name: 'Cancel' }));
+		expect(onClose).toHaveBeenCalledTimes(1);
 
 		const toggle = screen.getByLabelText(/Featured Collection/i);
 		expect(toggle).toHaveAttribute('switch', '');
 		await user.click(toggle);
 		expect(onSwitch).toHaveBeenCalledWith(true);
 
-		expect(screen.getByText('11–20')).toBeInTheDocument();
+		expect(screen.getByText('31–40')).toBeInTheDocument();
 		await user.click(screen.getByRole('button', { name: 'Next page' }));
+		expect(onPageChange).toHaveBeenCalledWith(5);
+		await user.click(screen.getByRole('button', { name: 'Previous page' }));
 		expect(onPageChange).toHaveBeenCalledWith(3);
+		await user.click(screen.getByRole('button', { name: '6' }));
+		expect(onPageChange).toHaveBeenCalledWith(6);
 	});
 
 	it('renders ProductsTable with aria-sort semantics, stock badges, featured toggle, and delete trigger', async () => {

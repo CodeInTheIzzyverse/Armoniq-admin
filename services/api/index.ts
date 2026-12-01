@@ -6,6 +6,7 @@ export {
 	resetHttpClientState,
 } from './http-client';
 export { authService } from './auth.service';
+export { categoriesService } from './categories.service';
 export { dashboardService } from './dashboard.service';
 export { mediaService } from './media.service';
 export { productsService } from './products.service';

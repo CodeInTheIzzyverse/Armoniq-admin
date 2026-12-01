@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ProductEditorView } from '@/components/Feature/Products/ProductEditorView/ProductEditorView';
 import { ProductForm } from '@/components/Feature/Products/ProductForm/ProductForm';
 import { ProductsManager } from '@/components/Feature/Products/ProductsManager/ProductsManager';
+import { ApiClientError } from '@/services/api/api-error';
 import { productsService } from '@/services/api/products.service';
 import { useAuthStore } from '@/store/auth.store';
 import { useUiStore } from '@/store/ui.store';
@@ -298,6 +299,53 @@ describe('Products Management Integration', () => {
 					price: 899,
 				}),
 			);
+			expect(mockPush).toHaveBeenCalledWith('/products');
+		});
+	});
+
+	it('handles ProductEditorView not-found error and Danger Zone deletion', async () => {
+		const user = userEvent.setup();
+		const errorClient = createTestClient();
+		vi.spyOn(productsService, 'getById').mockRejectedValueOnce(
+			new ApiClientError({ message: 'Not found', statusCode: 404 }),
+		);
+
+		const { unmount } = render(
+			<QueryClientProvider client={errorClient}>
+				<ProductEditorView productId="missing-id" />
+			</QueryClientProvider>,
+		);
+
+		expect(
+			await screen.findByText(/Product not found/i),
+		).toBeInTheDocument();
+		unmount();
+
+		const deleteClient = createTestClient();
+		vi.spyOn(productsService, 'getById').mockResolvedValue(SAMPLE_PRODUCT);
+		const removeSpy = vi
+			.spyOn(productsService, 'remove')
+			.mockResolvedValue({ message: 'Archived' });
+
+		render(
+			<QueryClientProvider client={deleteClient}>
+				<ProductEditorView productId="prod-1" />
+			</QueryClientProvider>,
+		);
+
+		await waitFor(() => {
+			expect(
+				screen.getByRole('button', { name: /Delete Product/i }),
+			).toBeInTheDocument();
+		});
+		await user.click(
+			screen.getByRole('button', { name: /Delete Product/i }),
+		);
+		await user.click(
+			screen.getByRole('button', { name: 'Archive Product' }),
+		);
+		await waitFor(() => {
+			expect(removeSpy).toHaveBeenCalledWith('prod-1', false);
 			expect(mockPush).toHaveBeenCalledWith('/products');
 		});
 	});

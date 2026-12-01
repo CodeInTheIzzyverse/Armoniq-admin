@@ -218,10 +218,39 @@ describe('Dashboard UI Primitives & Widgets', () => {
 		expect(retryUsers).toHaveBeenCalledTimes(1);
 	});
 
-	it('renders OrderOverview table semantics plus empty and error states', () => {
+	it('renders OrderOverview table semantics plus all order/payment tones, empty, and error states', () => {
+		const multiStatusOrders: OrderRecord[] = [
+			...SAMPLE_ORDERS,
+			{
+				...SAMPLE_ORDERS[0]!,
+				id: 'ord-pending',
+				customer: undefined,
+				status: 'PENDING',
+				paymentStatus: 'PENDING',
+			},
+			{
+				...SAMPLE_ORDERS[0]!,
+				id: 'ord-proc',
+				status: 'PROCESSING',
+				paymentStatus: 'FAILED',
+			},
+			{
+				...SAMPLE_ORDERS[0]!,
+				id: 'ord-ship',
+				status: 'SHIPPED',
+				paymentStatus: 'REFUNDED',
+			},
+			{
+				...SAMPLE_ORDERS[0]!,
+				id: 'ord-cancel',
+				status: 'CANCELLED',
+				paymentStatus: 'REFUNDED',
+			},
+		];
+
 		const { rerender } = render(
 			<OrderOverview
-				orders={SAMPLE_ORDERS}
+				orders={multiStatusOrders}
 				statusBreakdown={SAMPLE_BREAKDOWN}
 				isLoading={false}
 				isError={false}
@@ -233,7 +262,8 @@ describe('Dashboard UI Primitives & Widgets', () => {
 			screen.getByRole('region', { name: /Recent customer orders/i }),
 		).toHaveAttribute('tabindex', '0');
 		expect(screen.getByText('#99439077')).toBeInTheDocument();
-		expect(screen.getByText('Sofia Gomez')).toBeInTheDocument();
+		expect(screen.getAllByText('Sofia Gomez').length).toBeGreaterThan(0);
+		expect(screen.getByText('Guest Customer')).toBeInTheDocument();
 
 		rerender(
 			<OrderOverview
