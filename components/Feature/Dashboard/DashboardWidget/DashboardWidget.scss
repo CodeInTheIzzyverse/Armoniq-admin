@@ -1,0 +1,96 @@
+@use 'vars' as *;
+@use 'mixins' as *;
+
+@layer components {
+	.dashboard-widget {
+		container-type: inline-size;
+		display: flex;
+		flex-direction: column;
+		gap: $space-5;
+		padding: $space-5;
+		@include card-surface($radius-xl);
+
+		@include respond-to('md') {
+			padding: $space-6;
+		}
+	}
+
+	.dashboard-widget__header {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: $space-3;
+
+		@container (width >= 420px) {
+			flex-direction: row;
+			align-items: center;
+			justify-content: space-between;
+		}
+	}
+
+	.dashboard-widget__titles {
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+		min-inline-size: 0;
+	}
+
+	.dashboard-widget__title {
+		font-size: 1.08rem;
+		font-weight: 700;
+		color: var(--text-primary);
+		letter-spacing: -0.015em;
+	}
+
+	.dashboard-widget__subtitle {
+		font-size: 0.82rem;
+		color: var(--text-muted);
+	}
+
+	.dashboard-widget__actions {
+		display: inline-flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: $space-2;
+		flex-shrink: 0;
+	}
+
+	.dashboard-widget__link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		padding: 0.4rem 0.75rem;
+		border-radius: $radius-md;
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: var(--color-accent);
+		background: var(--gradient-brand-soft);
+		transition:
+			transform $duration-fast $ease-standard,
+			background-color $duration-fast $ease-standard;
+		@include focus-ring(2px);
+
+		&:hover {
+			transform: translateY(-1px);
+		}
+	}
+
+	.dashboard-widget__content {
+		display: flex;
+		flex-direction: column;
+		gap: $space-4;
+		min-inline-size: 0;
+	}
+
+	.dashboard-widget__footer {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: $space-3;
+		padding-block-start: $space-4;
+		border-block-start: 1px solid var(--border-subtle);
+		font-size: 0.8rem;
+		color: var(--text-muted);
+	}
+}

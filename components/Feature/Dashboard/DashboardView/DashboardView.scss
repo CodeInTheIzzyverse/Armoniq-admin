@@ -2,79 +2,25 @@
 @use 'mixins' as *;
 
 @layer components {
-	.dashboard-page {
+	.dashboard-view {
 		display: flex;
 		flex-direction: column;
-		gap: $space-8;
-	}
-
-	.dashboard-hero {
-		position: relative;
-		overflow: hidden;
-		padding: $space-6;
-		border-radius: $radius-xl;
-		background-image: var(--gradient-brand);
-		color: #ffffff;
-		box-shadow: var(--shadow-glow);
-		display: flex;
-		flex-direction: column;
-		gap: $space-5;
+		gap: $space-6;
 
 		@include respond-to('md') {
-			padding: $space-8;
-			flex-direction: row;
-			align-items: center;
-			justify-content: space-between;
+			gap: $space-8;
 		}
 	}
 
-	.dashboard-hero__content {
-		max-inline-size: 40rem;
-	}
+	.dashboard-overview-split {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: $space-5;
+		align-items: start;
 
-	.dashboard-hero__pill {
-		display: inline-flex;
-		align-items: center;
-		gap: $space-2;
-		padding: 0.3rem 0.75rem;
-		border-radius: $radius-pill;
-		background: rgba(255, 255, 255, 0.16);
-		font-size: 0.72rem;
-		font-weight: 700;
-		letter-spacing: 0.06em;
-		margin-block-end: $space-3;
-	}
-
-	.dashboard-hero__title {
-		color: #ffffff;
-		margin-block-end: $space-2;
-	}
-
-	.dashboard-hero__description {
-		color: rgba(255, 255, 255, 0.88);
-		font-size: 0.94rem;
-	}
-
-	.dashboard-hero__status {
-		display: inline-flex;
-		align-items: center;
-		gap: $space-3;
-		padding: $space-3 $space-4;
-		border-radius: $radius-lg;
-		background: rgba(15, 23, 42, 0.24);
-		border: 1px solid rgba(255, 255, 255, 0.2);
-		backdrop-filter: blur(8px);
-		flex-shrink: 0;
-	}
-
-	.dashboard-hero__status-label {
-		font-size: 0.84rem;
-		font-weight: 700;
-	}
-
-	.dashboard-hero__status-meta {
-		font-size: 0.72rem;
-		color: rgba(255, 255, 255, 0.82);
+		@include respond-to('xl') {
+			grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+		}
 	}
 
 	.dashboard-modules__header {
@@ -98,7 +44,15 @@
 		}
 	}
 
+	.module-card-link {
+		display: block;
+		block-size: 100%;
+		border-radius: $radius-lg;
+		@include focus-ring(2px);
+	}
+
 	.module-card {
+		container-type: inline-size;
 		display: flex;
 		flex-direction: column;
 		block-size: 100%;
@@ -108,9 +62,8 @@
 			border-color $duration-fast $ease-standard,
 			box-shadow $duration-fast $ease-standard;
 		@include card-surface($radius-lg);
-		@include focus-ring(2px);
 
-		&:hover {
+		.module-card-link:hover & {
 			transform: translateY(-2px);
 			border-color: var(--color-accent);
 			box-shadow: var(--shadow-md);

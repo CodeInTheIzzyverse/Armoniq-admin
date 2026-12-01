@@ -6,6 +6,10 @@ export const QUERY_KEYS = {
 	dashboard: {
 		all: ['dashboard'] as const,
 		summary: () => [...QUERY_KEYS.dashboard.all, 'summary'] as const,
+		orders: () => [...QUERY_KEYS.dashboard.all, 'orders'] as const,
+		products: () => [...QUERY_KEYS.dashboard.all, 'products'] as const,
+		categories: () => [...QUERY_KEYS.dashboard.all, 'categories'] as const,
+		users: () => [...QUERY_KEYS.dashboard.all, 'users'] as const,
 	},
 	products: {
 		all: ['products'] as const,

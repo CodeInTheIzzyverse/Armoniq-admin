@@ -17,3 +17,11 @@ export function getApiOrigin(): string {
 	const base = raw && raw.length > 0 ? raw : DEFAULT_API_URL;
 	return base.replace(/\/+$/, '').replace(/\/api\/v1$/, '');
 }
+
+export function getStoreCurrency(): string {
+	const raw = process.env.NEXT_PUBLIC_STORE_CURRENCY?.trim().toUpperCase();
+	if (raw && /^[A-Z]{3}$/.test(raw)) {
+		return raw;
+	}
+	return 'USD';
+}
