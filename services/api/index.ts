@@ -7,3 +7,5 @@ export {
 } from './http-client';
 export { authService } from './auth.service';
 export { dashboardService } from './dashboard.service';
+export { mediaService } from './media.service';
+export { productsService } from './products.service';

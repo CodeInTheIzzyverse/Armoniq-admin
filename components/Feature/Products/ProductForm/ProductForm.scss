@@ -1,0 +1,221 @@
+@use 'vars' as *;
+@use 'mixins' as *;
+
+@layer components {
+	.product-form {
+		display: flex;
+		flex-direction: column;
+		gap: $space-6;
+	}
+
+	.product-form__header {
+		display: flex;
+		flex-direction: column;
+		gap: $space-4;
+
+		@include respond-to('md') {
+			flex-direction: row;
+			align-items: flex-end;
+			justify-content: space-between;
+		}
+	}
+
+	.product-form__back-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		font-size: 0.82rem;
+		font-weight: 600;
+		color: var(--color-accent);
+		margin-block-end: $space-2;
+		@include focus-ring(2px);
+	}
+
+	.product-form__title {
+		margin-block-end: $space-1;
+	}
+
+	.product-form__subtitle {
+		font-size: 0.9rem;
+		color: var(--text-secondary);
+	}
+
+	.product-form__header-actions {
+		display: flex;
+		align-items: center;
+		gap: $space-3;
+		flex-shrink: 0;
+	}
+
+	.product-form__cancel-link {
+		padding: 0.62rem 1rem;
+		border-radius: $radius-md;
+		border: 1px solid var(--border-strong);
+		background: var(--surface-card);
+		color: var(--text-secondary);
+		font-size: 0.88rem;
+		font-weight: 600;
+		@include focus-ring(2px);
+
+		&:hover {
+			color: var(--text-primary);
+			background: var(--surface-muted);
+		}
+	}
+
+	.product-form__grid {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: $space-5;
+		align-items: start;
+
+		@include respond-to('lg') {
+			grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+		}
+	}
+
+	.product-form__main,
+	.product-form__sidebar {
+		display: flex;
+		flex-direction: column;
+		gap: $space-5;
+	}
+
+	.product-form__card {
+		display: flex;
+		flex-direction: column;
+		gap: $space-4;
+		padding: $space-5;
+		@include card-surface($radius-xl);
+
+		@include respond-to('md') {
+			padding: $space-6;
+		}
+	}
+
+	.product-form__card-title {
+		font-size: 1.04rem;
+		font-weight: 700;
+		color: var(--text-primary);
+	}
+
+	.product-form__card-hint {
+		font-size: 0.82rem;
+		color: var(--text-muted);
+	}
+
+	.product-form__section-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: $space-3;
+	}
+
+	.form-field {
+		display: flex;
+		flex-direction: column;
+		gap: $space-2;
+	}
+
+	.form-field__label {
+		font-size: 0.84rem;
+		font-weight: 600;
+		color: var(--text-primary);
+	}
+
+	.form-field__control {
+		inline-size: 100%;
+		padding: 0.68rem 0.85rem;
+		border-radius: $radius-md;
+		border: 1px solid var(--border-strong);
+		background: var(--surface-canvas);
+		color: var(--text-primary);
+		font-size: 0.9rem;
+		transition:
+			border-color $duration-fast $ease-standard,
+			box-shadow $duration-fast $ease-standard;
+
+		&:focus-visible {
+			border-color: var(--color-accent);
+			outline: 2px solid var(--color-focus-ring);
+			outline-offset: 1px;
+		}
+
+		&:is(:user-invalid, [aria-invalid='true']) {
+			border-color: var(--status-danger);
+		}
+
+		&:disabled {
+			opacity: 0.6;
+			cursor: not-allowed;
+		}
+	}
+
+	.form-field__textarea {
+		resize: vertical;
+		min-block-size: 6.5rem;
+	}
+
+	.form-field__error {
+		display: inline-flex;
+		align-items: center;
+		gap: $space-1;
+		font-size: 0.8rem;
+		font-weight: 500;
+		color: var(--status-danger);
+	}
+
+	.form-row-two {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: $space-4;
+
+		@include respond-to('sm') {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	.product-form__empty-specs {
+		padding: $space-4;
+		border-radius: $radius-md;
+		border: 1px dashed var(--border-strong);
+		background: var(--surface-canvas);
+		font-size: 0.84rem;
+		color: var(--text-muted);
+		text-align: center;
+	}
+
+	.specs-list {
+		display: flex;
+		flex-direction: column;
+		gap: $space-3;
+	}
+
+	.specs-list__row {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: $space-2;
+		align-items: center;
+
+		@include respond-to('sm') {
+			grid-template-columns: 1fr 1fr auto;
+		}
+	}
+
+	.specs-list__remove {
+		border-radius: $radius-md;
+		border: 1px solid var(--border-subtle);
+		background: var(--surface-canvas);
+		color: var(--text-muted);
+		@include flex-center;
+		@include interactive-target;
+		@include focus-ring(2px);
+
+		&:hover {
+			border-color: var(--status-danger);
+			color: var(--status-danger);
+			background: rgba(239, 68, 68, 0.1);
+		}
+	}
+}

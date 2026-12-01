@@ -1,11 +1,5 @@
-import { ModulePlaceholder } from '@/components/UI/ModulePlaceholder/ModulePlaceholder';
+import { ProductForm } from '@/components/Feature/Products/ProductForm/ProductForm';
 
 export default function NewProductPage() {
-	return (
-		<ModulePlaceholder
-			title="Create Product"
-			description="Add a new musical instrument with pricing, category assignment, specifications, and Cloudinary media."
-			milestone="UPCOMING MODULE"
-		/>
-	);
+	return <ProductForm mode="create" />;
 }

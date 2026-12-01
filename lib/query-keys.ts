@@ -20,6 +20,8 @@ export const QUERY_KEYS = {
 	categories: {
 		all: ['categories'] as const,
 		list: () => [...QUERY_KEYS.categories.all, 'list'] as const,
+		subcategories: (categoryId: string) =>
+			[...QUERY_KEYS.categories.all, 'subcategories', categoryId] as const,
 	},
 	orders: {
 		all: ['orders'] as const,

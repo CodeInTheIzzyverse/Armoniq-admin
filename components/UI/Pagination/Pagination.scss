@@ -1,0 +1,82 @@
+@use 'vars' as *;
+@use 'mixins' as *;
+
+@layer components {
+	.ui-pagination {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: $space-3;
+		padding-block-start: $space-4;
+		border-block-start: 1px solid var(--border-subtle);
+
+		@include respond-to('sm') {
+			flex-direction: row;
+			justify-content: space-between;
+		}
+	}
+
+	.ui-pagination__summary {
+		font-size: 0.82rem;
+		color: var(--text-muted);
+	}
+
+	.ui-pagination__controls {
+		display: inline-flex;
+		align-items: center;
+		gap: $space-2;
+	}
+
+	.ui-pagination__pages {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+	}
+
+	.ui-pagination__btn,
+	.ui-pagination__page {
+		min-inline-size: 2.2rem;
+		min-block-size: 2.2rem;
+		padding-inline: 0.65rem;
+		border-radius: $radius-md;
+		border: 1px solid var(--border-subtle);
+		background: var(--surface-card);
+		color: var(--text-secondary);
+		font-size: 0.82rem;
+		font-weight: 600;
+		transition:
+			border-color $duration-fast $ease-standard,
+			background-color $duration-fast $ease-standard,
+			color $duration-fast $ease-standard;
+		@include flex-center($space-1);
+		@include focus-ring(2px);
+
+		&:hover:not(:disabled) {
+			border-color: var(--color-accent);
+			color: var(--color-accent);
+		}
+
+		&:disabled {
+			opacity: 0.45;
+			cursor: not-allowed;
+		}
+	}
+
+	.ui-pagination__page--active {
+		background-image: var(--gradient-brand);
+		border-color: transparent;
+		color: #ffffff;
+
+		&:hover:not(:disabled) {
+			color: #ffffff;
+		}
+	}
+
+	.ui-pagination__nav-text {
+		display: none;
+
+		@include respond-to('sm') {
+			display: inline;
+		}
+	}
+}

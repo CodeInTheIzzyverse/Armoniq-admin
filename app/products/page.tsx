@@ -1,11 +1,5 @@
-import { ModulePlaceholder } from '@/components/UI/ModulePlaceholder/ModulePlaceholder';
+import { ProductsManager } from '@/components/Feature/Products/ProductsManager/ProductsManager';
 
 export default function ProductsPage() {
-	return (
-		<ModulePlaceholder
-			title="Products Management"
-			description="Catalog listing, search, filtering, stock control, and product lifecycle administration."
-			milestone="UPCOMING MODULE"
-		/>
-	);
+	return <ProductsManager />;
 }
