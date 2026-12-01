@@ -1,4 +1,7 @@
 const DEFAULT_API_URL = 'http://localhost:4000';
+const DEFAULT_SITE_URL = 'http://localhost:3001';
+const DEFAULT_APP_NAME = 'Armoniq Admin';
+const DEFAULT_APP_VERSION = '0.1.0';
 
 function stripTrailingSlashes(value: string): string {
 	let end = value.length;
@@ -35,4 +38,40 @@ export function getStoreCurrency(): string {
 		return raw;
 	}
 	return 'USD';
+}
+
+export function getAppName(): string {
+	const raw = process.env.NEXT_PUBLIC_APP_NAME?.trim();
+	return raw && raw.length > 0 ? raw : DEFAULT_APP_NAME;
+}
+
+export function getAppVersion(): string {
+	const raw = process.env.NEXT_PUBLIC_APP_VERSION?.trim();
+	return raw && raw.length > 0 ? raw : DEFAULT_APP_VERSION;
+}
+
+export function getSiteUrl(): string {
+	const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+	const candidate = raw && raw.length > 0 ? raw : DEFAULT_SITE_URL;
+	return stripTrailingSlashes(candidate);
+}
+
+export interface PublicEnvConfig {
+	apiBaseUrl: string;
+	apiOrigin: string;
+	storeCurrency: string;
+	appName: string;
+	appVersion: string;
+	siteUrl: string;
+}
+
+export function getPublicEnvConfig(): PublicEnvConfig {
+	return {
+		apiBaseUrl: getApiBaseUrl(),
+		apiOrigin: getApiOrigin(),
+		storeCurrency: getStoreCurrency(),
+		appName: getAppName(),
+		appVersion: getAppVersion(),
+		siteUrl: getSiteUrl(),
+	};
 }

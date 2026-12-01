@@ -20,7 +20,9 @@ test.describe('E2E — Authentication, Session Management & Route Protection', (
 
 		await expect(page).toHaveURL(/\/dashboard/);
 		await expect(
-			page.getByRole('heading', { name: /Gross Revenue|Order Overview/i }).first(),
+			page
+				.getByRole('heading', { name: /Order Overview/i })
+				.first(),
 		).toBeVisible();
 	});
 
@@ -37,12 +39,12 @@ test.describe('E2E — Authentication, Session Management & Route Protection', (
 		await page.getByLabel(/^Password$/i).fill('wrong-password');
 		await page.getByRole('button', { name: 'Sign In' }).click();
 
-		await expect(page.getByRole('alert')).toContainText(
+		await expect(page.locator('#login-api-error')).toContainText(
 			/Invalid email or password/i,
 		);
 	});
 
-	test('redirects non-admin CLIENT accounts to the dedicated 403 Unauthorized page', async ({
+	test('blocks non-admin CLIENT accounts on protected routes with the 403 Access Restricted view', async ({
 		page,
 	}) => {
 		await installAdminMockApi(
@@ -54,10 +56,10 @@ test.describe('E2E — Authentication, Session Management & Route Protection', (
 		);
 
 		await page.goto('/dashboard');
-		await expect(page).toHaveURL(/\/unauthorized/);
 		await expect(
 			page.getByRole('heading', { name: /Access Restricted/i }),
 		).toBeVisible();
+		await expect(page.getByText(/HTTP 403/i)).toBeVisible();
 	});
 
 	test('redirects unauthenticated requests for protected routes back to /login', async ({

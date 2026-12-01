@@ -191,7 +191,8 @@ pnpm start
 | [`SPEC.md`](SPEC.md) | Product and technical specification |
 | [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md) | Functional and non-functional requirements |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Frontend architecture and design decisions |
-| [`docs/TESTING.md`](docs/TESTING.md) | Testing strategy |
+| [`docs/TESTING.md`](docs/TESTING.md) | Testing strategy & quality gate standards |
+| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Local development, environment variables, CI/CD & Vercel deployment |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Contribution and development workflow |
 | [`LICENSE`](LICENSE) | MIT license |
 

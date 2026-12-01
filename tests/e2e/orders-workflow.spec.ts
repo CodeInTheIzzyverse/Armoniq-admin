@@ -10,7 +10,7 @@ test.describe('E2E — Order Lifecycle & Tracking Management Workflow', () => {
 		await page.goto('/orders');
 		await expect(page.getByText('Mateo Silva')).toBeVisible();
 
-		await page.getByRole('link', { name: /Inspect|View/i }).first().click();
+		await page.getByRole('table').getByRole('link').first().click();
 		await expect(page).toHaveURL(/\/orders\/ord-2026-000101/);
 		await expect(
 			page.getByText('Fender Player Stratocaster'),
@@ -21,6 +21,8 @@ test.describe('E2E — Order Lifecycle & Tracking Management Workflow', () => {
 		await page.getByLabel(/Shipping Carrier/i).fill('DHL Express');
 		await page.getByRole('button', { name: /Save Tracking/i }).click();
 
-		await expect(page.getByText('DHL-ARMONIQ-998811')).toBeVisible();
+		await expect(
+			page.getByText('DHL-ARMONIQ-998811', { exact: true }),
+		).toBeVisible();
 	});
 });

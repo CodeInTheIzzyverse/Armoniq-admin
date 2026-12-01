@@ -15,10 +15,22 @@ test.describe('E2E — Product Management Workflow', () => {
 
 		// Search catalog
 		await page
-			.getByPlaceholder(/Search products/i)
+			.getByRole('searchbox', { name: /Search products/i })
 			.fill('Stratocaster');
 		await expect(
 			page.getByText('Fender Player Stratocaster'),
+		).toBeVisible();
+
+		// Toggle featured status on Fender Player Stratocaster
+		await page
+			.getByRole('button', {
+				name: /Mark Fender Player Stratocaster as featured/i,
+			})
+			.click();
+		await expect(
+			page.getByRole('button', {
+				name: /Remove Fender Player Stratocaster from featured/i,
+			}),
 		).toBeVisible();
 
 		// Navigate to Create Product
@@ -36,7 +48,10 @@ test.describe('E2E — Product Management Workflow', () => {
 		await page.getByRole('button', { name: /Create Product/i }).click();
 		await expect(page).toHaveURL(/\/products$/);
 		await expect(
-			page.getByText('Yamaha HS8 Studio Monitor'),
+			page.getByRole('link', {
+				name: 'Yamaha HS8 Studio Monitor',
+				exact: true,
+			}),
 		).toBeVisible();
 	});
 });

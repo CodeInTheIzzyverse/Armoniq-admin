@@ -9,7 +9,11 @@ test.describe('E2E — Content Management & Store Settings Workflows', () => {
 
 		// Categories
 		await page.goto('/categories');
-		await expect(page.getByText('Guitars')).toBeVisible();
+		await expect(
+			page
+				.getByLabel('Category hierarchy')
+				.getByText('Guitars', { exact: true }),
+		).toBeVisible();
 
 		// Banners & Slides
 		await page.goto('/banners');
