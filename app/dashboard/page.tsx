@@ -5,12 +5,16 @@ import { ArrowUpRight, ShieldCheck, Sparkles } from 'lucide-react';
 import { ADMIN_NAV_GROUPS } from '@/constants/routes';
 import { NavIcon } from '@/components/UI/NavIcon/NavIcon';
 import { useAuth } from '@/hooks/useAuth';
+import { usePermissions } from '@/hooks/usePermissions';
 import './page.scss';
 
 export default function DashboardPage() {
 	const { user } = useAuth();
+	const { can, permissions } = usePermissions();
 	const quickModules = ADMIN_NAV_GROUPS.flatMap((group) => group.items).filter(
-		(item) => item.id !== 'dashboard',
+		(item) =>
+			item.id !== 'dashboard' &&
+			(!item.requiredPermission || can(item.requiredPermission)),
 	);
 
 	return (
@@ -38,7 +42,8 @@ export default function DashboardPage() {
 							Session Verified
 						</p>
 						<p className="dashboard-hero__status-meta font-mono">
-							ROLE: {user?.role ?? 'ADMIN'}
+							ROLE: {user?.role ?? 'ADMIN'} · {permissions.length}{' '}
+							PERMISSIONS
 						</p>
 					</div>
 				</div>

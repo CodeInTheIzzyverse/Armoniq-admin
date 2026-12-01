@@ -8,6 +8,7 @@ import { BRAND } from '@/constants/brand';
 import { ADMIN_NAV_GROUPS, APP_ROUTES } from '@/constants/routes';
 import { isNavItemActive } from '@/components/Layout/Navbar/Sidebar';
 import { NavIcon } from '@/components/UI/NavIcon/NavIcon';
+import { usePermissions } from '@/hooks/usePermissions';
 import { useUiStore } from '@/store/ui.store';
 import './MobileDrawer.scss';
 
@@ -17,6 +18,14 @@ export function MobileDrawer() {
 	const previousPathnameRef = useRef(pathname);
 	const isOpen = useUiStore((state) => state.mobileDrawerOpen);
 	const closeDrawer = useUiStore((state) => state.closeMobileDrawer);
+	const { can } = usePermissions();
+
+	const visibleGroups = ADMIN_NAV_GROUPS.map((group) => ({
+		...group,
+		items: group.items.filter(
+			(item) => !item.requiredPermission || can(item.requiredPermission),
+		),
+	})).filter((group) => group.items.length > 0);
 
 	useEffect(() => {
 		const dialog = dialogRef.current;
@@ -91,7 +100,7 @@ export function MobileDrawer() {
 				</div>
 
 				<nav className="mobile-drawer__nav" aria-label="Mobile primary">
-					{ADMIN_NAV_GROUPS.map((group) => (
+					{visibleGroups.map((group) => (
 						<div key={group.id} className="mobile-drawer__group">
 							<p className="mobile-drawer__group-label">
 								{group.label}

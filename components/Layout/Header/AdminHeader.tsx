@@ -10,7 +10,9 @@ import {
 	Settings,
 	Sun,
 } from 'lucide-react';
+import { ADMIN_PERMISSIONS } from '@/constants/permissions';
 import { APP_ROUTES, getPageMetaByPathname } from '@/constants/routes';
+import { PermissionGate } from '@/components/Feature/Auth/PermissionGate';
 import { useAuth } from '@/hooks/useAuth';
 import { useUiStore, type ThemeMode } from '@/store/ui.store';
 import './AdminHeader.scss';
@@ -79,13 +81,15 @@ export function AdminHeader() {
 					<ThemeIcon theme={theme} />
 				</button>
 
-				<Link
-					href={APP_ROUTES.SETTINGS}
-					className="admin-header__icon-btn"
-					aria-label="Store Settings"
-				>
-					<Settings size={18} aria-hidden="true" />
-				</Link>
+				<PermissionGate permission={ADMIN_PERMISSIONS.SETTINGS_MANAGE}>
+					<Link
+						href={APP_ROUTES.SETTINGS}
+						className="admin-header__icon-btn"
+						aria-label="Store Settings"
+					>
+						<Settings size={18} aria-hidden="true" />
+					</Link>
+				</PermissionGate>
 
 				<div className="admin-header__user">
 					<span className="admin-header__avatar" aria-hidden="true">

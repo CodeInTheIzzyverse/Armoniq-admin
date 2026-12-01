@@ -1,141 +1,121 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
-import { LockKeyhole, Mail, Music2 } from 'lucide-react';
+import { Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { KeyRound, Music2, RefreshCw, ShieldCheck } from 'lucide-react';
 import { BRAND } from '@/constants/brand';
-import { useAuth } from '@/hooks/useAuth';
-import { Button } from '@/components/UI/Button/Button';
+import { LoginForm } from '@/components/Feature/Auth/LoginForm';
 import './page.scss';
 
+const SECURITY_HIGHLIGHTS = [
+	{
+		icon: ShieldCheck,
+		title: 'Role-Verified Access',
+		description:
+			'Protected by backend JWT guards and client-side permission gates.',
+	},
+	{
+		icon: RefreshCw,
+		title: 'Automatic Session Rotation',
+		description:
+			'Short-lived HTTP-only tokens refresh seamlessly before expiry.',
+	},
+	{
+		icon: KeyRound,
+		title: 'Multi-Tab Synchronization',
+		description:
+			'Signing out or session expiry propagates instantly across open tabs.',
+	},
+] as const;
+
+function LoginFormWithParams() {
+	const searchParams = useSearchParams();
+	const redirectTo = searchParams.get('redirect');
+	const reason = searchParams.get('reason');
+
+	return <LoginForm redirectTo={redirectTo} reason={reason} />;
+}
+
 export default function LoginPage() {
-	const [email, setEmail] = useState('');
-	const [password, setPassword] = useState('');
-	const [validationError, setValidationError] = useState<string | null>(null);
-	const { login, isLoggingIn, error } = useAuth();
-
-	const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-		event.preventDefault();
-		const trimmedEmail = email.trim();
-
-		if (!trimmedEmail || !password) {
-			setValidationError('Please enter both your email and password.');
-			return;
-		}
-
-		setValidationError(null);
-		try {
-			await login({ email: trimmedEmail, password });
-		} catch {
-			// Handled by useAuth mutation state
-		}
-	};
-
-	const activeError = validationError ?? error;
-
 	return (
 		<main id="main-content" className="login-page" tabIndex={-1}>
-			<section className="login-card animate-fade-up" aria-labelledby="login-title">
-				<div className="login-card__header">
-					<span className="login-card__logo" aria-hidden="true">
-						<Music2 size={24} />
-					</span>
-					<p className="login-card__eyebrow font-mono">
-						{BRAND.adminName}
-					</p>
-					<h1 id="login-title" className="login-card__title">
-						Sign in to Console
-					</h1>
-					<p className="login-card__subtitle">
-						Authorized Armoniq administrators only. Sessions are
-						secured with HTTP-only rotating tokens.
-					</p>
-				</div>
-
-				<form
-					className="login-form"
-					onSubmit={(event) => void handleSubmit(event)}
-					noValidate
+			<div className="login-layout animate-fade-up">
+				<aside
+					className="login-showcase"
+					aria-label="Armoniq Admin platform overview"
 				>
-					{activeError && (
-						<div
-							id="login-error"
-							className="login-form__alert"
-							role="alert"
-						>
-							{activeError}
-						</div>
-					)}
-
-					<div className="login-form__field">
-						<label htmlFor="admin-email" className="login-form__label">
-							Email address
-						</label>
-						<div className="login-form__input-wrap">
-							<Mail
-								size={17}
-								className="login-form__input-icon"
-								aria-hidden="true"
-							/>
-							<input
-								id="admin-email"
-								name="email"
-								type="email"
-								autoComplete="email"
-								required
-								value={email}
-								onChange={(e) => setEmail(e.target.value)}
-								placeholder="admin@armoniq.com"
-								className="login-form__input"
-								aria-invalid={activeError ? true : undefined}
-								aria-describedby={
-									activeError ? 'login-error' : undefined
-								}
-							/>
-						</div>
+					<div className="login-showcase__top">
+						<span className="login-showcase__badge font-mono">
+							<Music2 size={15} aria-hidden="true" />
+							<span>{BRAND.adminName}</span>
+						</span>
+						<h2 className="login-showcase__headline">
+							Precision control for your music commerce platform.
+						</h2>
+						<p className="login-showcase__copy">
+							Manage instruments, studio gear, customer orders,
+							coupons, and brand content from one unified
+							administrative workspace.
+						</p>
 					</div>
 
-					<div className="login-form__field">
-						<label
-							htmlFor="admin-password"
-							className="login-form__label"
-						>
-							Password
-						</label>
-						<div className="login-form__input-wrap">
-							<LockKeyhole
-								size={17}
-								className="login-form__input-icon"
-								aria-hidden="true"
-							/>
-							<input
-								id="admin-password"
-								name="password"
-								type="password"
-								autoComplete="current-password"
-								required
-								value={password}
-								onChange={(e) => setPassword(e.target.value)}
-								placeholder="••••••••••••"
-								className="login-form__input"
-								aria-invalid={activeError ? true : undefined}
-								aria-describedby={
-									activeError ? 'login-error' : undefined
-								}
-							/>
-						</div>
+					<ul className="login-showcase__highlights">
+						{SECURITY_HIGHLIGHTS.map((item) => {
+							const Icon = item.icon;
+							return (
+								<li
+									key={item.title}
+									className="login-showcase__item"
+								>
+									<span
+										className="login-showcase__item-icon"
+										aria-hidden="true"
+									>
+										<Icon size={18} />
+									</span>
+									<div>
+										<p className="login-showcase__item-title">
+											{item.title}
+										</p>
+										<p className="login-showcase__item-desc">
+											{item.description}
+										</p>
+									</div>
+								</li>
+							);
+						})}
+					</ul>
+
+					<p className="login-showcase__footer font-mono">
+						{BRAND.name} Studio Console · v{BRAND.version}
+					</p>
+				</aside>
+
+				<section
+					className="login-card"
+					aria-labelledby="login-title"
+				>
+					<div className="login-card__header">
+						<span className="login-card__logo" aria-hidden="true">
+							<Music2 size={24} />
+						</span>
+						<p className="login-card__eyebrow font-mono">
+							{BRAND.adminName}
+						</p>
+						<h1 id="login-title" className="login-card__title">
+							Sign in to Console
+						</h1>
+						<p className="login-card__subtitle">
+							Authorized Armoniq administrators only. Sessions are
+							secured with HTTP-only rotating tokens.
+						</p>
 					</div>
 
-					<Button
-						type="submit"
-						variant="primary"
-						size="lg"
-						fullWidth
-						loading={isLoggingIn}
-					>
-						Sign in to Armoniq Admin
-					</Button>
-				</form>
-			</section>
+					<Suspense fallback={<LoginForm />}>
+						<LoginFormWithParams />
+					</Suspense>
+				</section>
+			</div>
 		</main>
 	);
 }

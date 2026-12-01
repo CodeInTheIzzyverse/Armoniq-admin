@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, Music2 } from 'lucide-react';
 import { BRAND } from '@/constants/brand';
 import { ADMIN_NAV_GROUPS, APP_ROUTES } from '@/constants/routes';
 import { NavIcon } from '@/components/UI/NavIcon/NavIcon';
+import { usePermissions } from '@/hooks/usePermissions';
 import { useUiStore } from '@/store/ui.store';
 import './Sidebar.scss';
 
@@ -20,6 +21,14 @@ export function Sidebar() {
 	const pathname = usePathname() || APP_ROUTES.DASHBOARD;
 	const collapsed = useUiStore((state) => state.sidebarCollapsed);
 	const toggleSidebar = useUiStore((state) => state.toggleSidebar);
+	const { can } = usePermissions();
+
+	const visibleGroups = ADMIN_NAV_GROUPS.map((group) => ({
+		...group,
+		items: group.items.filter(
+			(item) => !item.requiredPermission || can(item.requiredPermission),
+		),
+	})).filter((group) => group.items.length > 0);
 
 	return (
 		<aside
@@ -63,7 +72,7 @@ export function Sidebar() {
 			</div>
 
 			<nav className="admin-sidebar__nav" aria-label="Primary">
-				{ADMIN_NAV_GROUPS.map((group) => (
+				{visibleGroups.map((group) => (
 					<div key={group.id} className="admin-sidebar__group">
 						{!collapsed && (
 							<p className="admin-sidebar__group-label">

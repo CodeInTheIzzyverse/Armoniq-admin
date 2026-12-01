@@ -1,0 +1,13 @@
+@layer components {
+	.permission-gate--disabled {
+		position: relative;
+		display: inline-block;
+		opacity: 0.5;
+		cursor: not-allowed;
+	}
+
+	.permission-gate__content {
+		pointer-events: none;
+		user-select: none;
+	}
+}

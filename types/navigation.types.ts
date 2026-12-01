@@ -1,3 +1,5 @@
+import type { AdminPermission } from '@/constants/permissions';
+
 export type NavIconKey =
 	| 'dashboard'
 	| 'products'
@@ -14,6 +16,7 @@ export interface NavItem {
 	label: string;
 	href: string;
 	icon: NavIconKey;
+	requiredPermission?: AdminPermission;
 	badge?: string;
 	description?: string;
 }

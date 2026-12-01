@@ -1,0 +1,140 @@
+@use 'vars' as *;
+@use 'mixins' as *;
+
+@layer components {
+	.auth-login-form {
+		display: flex;
+		flex-direction: column;
+		gap: $space-4;
+	}
+
+	.auth-login-form__banner {
+		display: flex;
+		align-items: flex-start;
+		gap: $space-2;
+		padding: $space-3 $space-4;
+		border-radius: $radius-md;
+		font-size: 0.86rem;
+		font-weight: 500;
+		line-height: 1.45;
+
+		svg {
+			flex-shrink: 0;
+			margin-block-start: 2px;
+		}
+	}
+
+	.auth-login-form__banner--error {
+		background: rgba(239, 68, 68, 0.12);
+		border: 1px solid rgba(239, 68, 68, 0.35);
+		color: var(--status-danger);
+	}
+
+	.auth-login-form__banner--warning {
+		background: rgba(245, 158, 11, 0.14);
+		border: 1px solid rgba(245, 158, 11, 0.38);
+		color: var(--status-warning);
+	}
+
+	.auth-login-form__banner--info {
+		background: rgba(59, 130, 246, 0.12);
+		border: 1px solid rgba(59, 130, 246, 0.32);
+		color: var(--status-info);
+	}
+
+	.auth-login-form__field {
+		display: flex;
+		flex-direction: column;
+		gap: $space-2;
+	}
+
+	.auth-login-form__label {
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: var(--text-primary);
+	}
+
+	.auth-login-form__input-wrap {
+		position: relative;
+		display: flex;
+		align-items: center;
+	}
+
+	.auth-login-form__input-icon {
+		position: absolute;
+		inset-inline-start: 0.9rem;
+		color: var(--text-muted);
+		pointer-events: none;
+	}
+
+	.auth-login-form__input {
+		inline-size: 100%;
+		padding-block: 0.72rem;
+		padding-inline-start: 2.6rem;
+		padding-inline-end: 0.95rem;
+		border-radius: $radius-md;
+		border: 1px solid var(--border-strong);
+		background: var(--surface-canvas);
+		color: var(--text-primary);
+		font-size: 0.94rem;
+		transition:
+			border-color $duration-fast $ease-standard,
+			box-shadow $duration-fast $ease-standard;
+
+		&::placeholder {
+			color: var(--text-muted);
+		}
+
+		&:focus-visible {
+			border-color: var(--color-accent);
+			outline: 2px solid var(--color-focus-ring);
+			outline-offset: 2px;
+		}
+
+		// Non-color autofill indicator without shifting layout
+		&:is(:autofill, :-webkit-autofill) {
+			box-shadow: inset 0 0 0 2px var(--color-accent);
+			border-color: var(--color-accent);
+		}
+
+		// Deferred validation visual feedback only after interaction or submit
+		&:is(:user-invalid, [aria-invalid='true']) {
+			border-color: var(--status-danger);
+		}
+	}
+
+	.auth-login-form__input--with-toggle {
+		padding-inline-end: 3rem;
+	}
+
+	.auth-login-form__toggle-password {
+		position: absolute;
+		inset-inline-end: 0.25rem;
+		border-radius: $radius-sm;
+		color: var(--text-muted);
+		transition:
+			color $duration-fast $ease-standard,
+			background-color $duration-fast $ease-standard;
+		@include flex-center;
+		@include interactive-target;
+		@include focus-ring(2px);
+
+		&:hover {
+			color: var(--text-primary);
+			background: var(--surface-muted);
+		}
+	}
+
+	.auth-login-form__error {
+		display: inline-flex;
+		align-items: center;
+		gap: $space-1;
+		font-size: 0.82rem;
+		font-weight: 500;
+		color: var(--status-danger);
+
+		svg {
+			flex-shrink: 0;
+		}
+	}
+}

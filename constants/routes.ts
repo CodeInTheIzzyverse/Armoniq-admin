@@ -1,3 +1,4 @@
+import { ADMIN_PERMISSIONS } from '@/constants/permissions';
 import type { NavGroup } from '@/types/navigation.types';
 
 export const APP_ROUTES = {
@@ -52,6 +53,7 @@ export const ADMIN_NAV_GROUPS: readonly NavGroup[] = [
 				label: 'Dashboard',
 				href: APP_ROUTES.DASHBOARD,
 				icon: 'dashboard',
+				requiredPermission: ADMIN_PERMISSIONS.DASHBOARD_VIEW,
 				description: 'Key metrics, sales trends, and recent activity',
 			},
 		],
@@ -65,6 +67,7 @@ export const ADMIN_NAV_GROUPS: readonly NavGroup[] = [
 				label: 'Products',
 				href: APP_ROUTES.PRODUCTS,
 				icon: 'products',
+				requiredPermission: ADMIN_PERMISSIONS.PRODUCTS_MANAGE,
 				description: 'Musical instruments catalog & inventory',
 			},
 			{
@@ -72,6 +75,7 @@ export const ADMIN_NAV_GROUPS: readonly NavGroup[] = [
 				label: 'Categories',
 				href: APP_ROUTES.CATEGORIES,
 				icon: 'categories',
+				requiredPermission: ADMIN_PERMISSIONS.CATEGORIES_MANAGE,
 				description: 'Categories and subcategories hierarchy',
 			},
 			{
@@ -79,6 +83,7 @@ export const ADMIN_NAV_GROUPS: readonly NavGroup[] = [
 				label: 'Orders',
 				href: APP_ROUTES.ORDERS,
 				icon: 'orders',
+				requiredPermission: ADMIN_PERMISSIONS.ORDERS_MANAGE,
 				description: 'Order processing, status, and tracking',
 			},
 			{
@@ -86,6 +91,7 @@ export const ADMIN_NAV_GROUPS: readonly NavGroup[] = [
 				label: 'Users',
 				href: APP_ROUTES.USERS,
 				icon: 'users',
+				requiredPermission: ADMIN_PERMISSIONS.USERS_MANAGE,
 				description: 'Customers, roles, and account management',
 			},
 		],
@@ -99,6 +105,7 @@ export const ADMIN_NAV_GROUPS: readonly NavGroup[] = [
 				label: 'Banners',
 				href: APP_ROUTES.BANNERS,
 				icon: 'banners',
+				requiredPermission: ADMIN_PERMISSIONS.BANNERS_MANAGE,
 				description: 'Promotional store banners',
 			},
 			{
@@ -106,6 +113,7 @@ export const ADMIN_NAV_GROUPS: readonly NavGroup[] = [
 				label: 'Home Slides',
 				href: APP_ROUTES.SLIDES,
 				icon: 'slides',
+				requiredPermission: ADMIN_PERMISSIONS.SLIDES_MANAGE,
 				description: 'Hero carousel slides and CTAs',
 			},
 			{
@@ -113,6 +121,7 @@ export const ADMIN_NAV_GROUPS: readonly NavGroup[] = [
 				label: 'Blog Posts',
 				href: APP_ROUTES.BLOG,
 				icon: 'blog',
+				requiredPermission: ADMIN_PERMISSIONS.BLOG_MANAGE,
 				description: 'Editorial articles and publishing status',
 			},
 		],
@@ -126,6 +135,7 @@ export const ADMIN_NAV_GROUPS: readonly NavGroup[] = [
 				label: 'Store Settings',
 				href: APP_ROUTES.SETTINGS,
 				icon: 'settings',
+				requiredPermission: ADMIN_PERMISSIONS.SETTINGS_MANAGE,
 				description: 'Branding, logos, contact info, and social links',
 			},
 		],

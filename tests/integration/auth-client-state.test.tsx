@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppProviders } from '@/components/Providers/AppProviders';
 import { AdminShell } from '@/components/Layout/AdminShell/AdminShell';
@@ -25,7 +26,13 @@ describe('Admin Session & Providers Integration', () => {
 		mockReplace.mockReset();
 		mockPathname = '/dashboard';
 		resetHttpClientState();
-		useAuthStore.setState({ user: null, status: 'idle', error: null });
+		useAuthStore.setState({
+			user: null,
+			status: 'idle',
+			error: null,
+			sessionExpiresAt: null,
+			sessionExpired: false,
+		});
 		useUiStore.setState({
 			sidebarCollapsed: false,
 			mobileDrawerOpen: false,
@@ -34,7 +41,8 @@ describe('Admin Session & Providers Integration', () => {
 		});
 	});
 
-	it('hydrates an authenticated ADMIN session and syncs document theme attribute', async () => {
+	it('hydrates an authenticated ADMIN session, syncs document theme, and supports sign out', async () => {
+		const user = userEvent.setup();
 		vi.spyOn(authService, 'getCurrentUser').mockResolvedValue({
 			id: 'admin-99',
 			firstName: 'Mateo',
@@ -42,6 +50,9 @@ describe('Admin Session & Providers Integration', () => {
 			email: 'mateo@armoniq.com',
 			role: 'ADMIN',
 		});
+		const logoutSpy = vi
+			.spyOn(authService, 'logout')
+			.mockResolvedValue({ message: 'Logged out' });
 
 		render(
 			<AppProviders>
@@ -59,9 +70,19 @@ describe('Admin Session & Providers Integration', () => {
 
 		expect(document.documentElement.dataset.theme).toBe('dark');
 		expect(screen.getByText('Mateo Admin')).toBeInTheDocument();
+
+		await user.click(screen.getByRole('button', { name: /Sign out/i }));
+
+		await waitFor(() => {
+			expect(logoutSpy).toHaveBeenCalledTimes(1);
+			expect(mockReplace).toHaveBeenCalledWith(
+				'/login?reason=signed_out',
+			);
+		});
 	});
 
-	it('redirects unauthenticated visitors on private routes to /login', async () => {
+	it('redirects unauthenticated visitors on private routes to /login preserving return path', async () => {
+		mockPathname = '/products';
 		vi.spyOn(authService, 'getCurrentUser').mockRejectedValue(
 			new ApiClientError({
 				message: 'Unauthorized',
@@ -72,13 +93,15 @@ describe('Admin Session & Providers Integration', () => {
 		render(
 			<AppProviders>
 				<AdminShell>
-					<h1>Protected Overview</h1>
+					<h1>Products Manager</h1>
 				</AdminShell>
 			</AppProviders>,
 		);
 
 		await waitFor(() => {
-			expect(mockReplace).toHaveBeenCalledWith('/login');
+			expect(mockReplace).toHaveBeenCalledWith(
+				'/login?redirect=%2Fproducts',
+			);
 		});
 	});
 });

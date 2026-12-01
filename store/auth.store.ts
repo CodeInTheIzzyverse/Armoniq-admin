@@ -6,10 +6,14 @@ export interface AuthState {
 	user: AuthUser | null;
 	status: AuthStatus;
 	error: string | null;
-	setSession: (user: AuthUser) => void;
+	sessionExpiresAt: number | null;
+	sessionExpired: boolean;
+	setSession: (user: AuthUser, accessTokenExpiresIn?: number) => void;
+	updateSessionExpiry: (accessTokenExpiresIn: number) => void;
 	setStatus: (status: AuthStatus) => void;
 	setError: (error: string | null) => void;
 	markForbidden: (user?: AuthUser | null) => void;
+	markSessionExpired: () => void;
 	clearSession: () => void;
 }
 
@@ -17,12 +21,29 @@ export const useAuthStore = create<AuthState>((set) => ({
 	user: null,
 	status: 'idle',
 	error: null,
+	sessionExpiresAt: null,
+	sessionExpired: false,
 
-	setSession: (user) =>
+	setSession: (user, accessTokenExpiresIn) =>
+		set((state) => {
+			const isAdmin = hasAdminAccess(user.role);
+			return {
+				user,
+				status: isAdmin ? 'authenticated' : 'forbidden',
+				error: null,
+				sessionExpired: false,
+				sessionExpiresAt: !isAdmin
+					? null
+					: typeof accessTokenExpiresIn === 'number'
+						? Date.now() + accessTokenExpiresIn * 1000
+						: state.sessionExpiresAt,
+			};
+		}),
+
+	updateSessionExpiry: (accessTokenExpiresIn) =>
 		set({
-			user,
-			status: hasAdminAccess(user.role) ? 'authenticated' : 'forbidden',
-			error: null,
+			sessionExpiresAt: Date.now() + accessTokenExpiresIn * 1000,
+			sessionExpired: false,
 		}),
 
 	setStatus: (status) => set({ status }),
@@ -36,10 +57,21 @@ export const useAuthStore = create<AuthState>((set) => ({
 			error: 'Administrator privileges are required to access this panel.',
 		})),
 
+	markSessionExpired: () =>
+		set({
+			user: null,
+			status: 'unauthenticated',
+			error: 'Your session has expired. Please sign in again.',
+			sessionExpiresAt: null,
+			sessionExpired: true,
+		}),
+
 	clearSession: () =>
 		set({
 			user: null,
 			status: 'unauthenticated',
 			error: null,
+			sessionExpiresAt: null,
+			sessionExpired: false,
 		}),
 }));

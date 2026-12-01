@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('Armoniq Admin — Milestone 1 Smoke Flows', () => {
-	test('renders the Admin Login page with accessible form controls', async ({
+test.describe('Armoniq Admin — Authentication & Access Control Flows', () => {
+	test('renders the Admin Login page with accessible form controls, password toggle, and deferred validation', async ({
 		page,
 	}) => {
 		await page.goto('/login');
@@ -9,10 +9,36 @@ test.describe('Armoniq Admin — Milestone 1 Smoke Flows', () => {
 		await expect(
 			page.getByRole('heading', { name: /Sign in to Console/i }),
 		).toBeVisible();
-		await expect(page.getByLabel(/Email address/i)).toBeVisible();
-		await expect(page.getByLabel(/Password/i)).toBeVisible();
+
+		const emailInput = page.getByLabel(/Email address/i);
+		const passwordInput = page.getByLabel(/^Password$/i);
+		const submitBtn = page.getByRole('button', { name: 'Sign In' });
+
+		await expect(emailInput).toBeVisible();
+		await expect(passwordInput).toBeVisible();
+		await expect(submitBtn).toBeVisible();
+
+		// Toggle password visibility
+		await page.getByRole('button', { name: /Show password/i }).click();
+		await expect(passwordInput).toHaveAttribute('type', 'text');
+
+		// Submit empty form shows validation errors
+		await submitBtn.click();
 		await expect(
-			page.getByRole('button', { name: /Sign in to Armoniq Admin/i }),
+			page.getByText(/Please enter your email address/i),
+		).toBeVisible();
+		await expect(
+			page.getByText(/Please enter your password/i),
+		).toBeVisible();
+	});
+
+	test('displays session expiration notice when redirected with reason=expired', async ({
+		page,
+	}) => {
+		await page.goto('/login?reason=expired');
+
+		await expect(
+			page.getByText(/Your session expired for security reasons/i),
 		).toBeVisible();
 	});
 

@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createQueryClient } from '@/lib/query-client';
+import { broadcastSessionEvent } from '@/lib/session-broadcast';
 import { registerHttpClientAuthCallbacks } from '@/services/api/http-client';
 import { useAuthStore } from '@/store/auth.store';
 import { useUiStore } from '@/store/ui.store';
@@ -28,7 +29,23 @@ export function AppProviders({ children }: AppProvidersProps) {
 	useEffect(() => {
 		registerHttpClientAuthCallbacks({
 			onUnauthorized: () => {
-				useAuthStore.getState().clearSession();
+				const authState = useAuthStore.getState();
+				const hadActiveSession =
+					authState.status === 'authenticated' ||
+					authState.user !== null;
+
+				if (hadActiveSession) {
+					authState.markSessionExpired();
+					broadcastSessionEvent('session_expired');
+					useUiStore.getState().addToast({
+						title: 'Session expired',
+						description: 'Please sign in again to continue.',
+						variant: 'warning',
+					});
+				} else {
+					authState.clearSession();
+				}
+
 				queryClient.clear();
 			},
 			onForbidden: () => {
