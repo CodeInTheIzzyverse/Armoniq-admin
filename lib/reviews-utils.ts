@@ -17,6 +17,74 @@ export function formatReviewAuthorName(
 	return full || `Customer ${review.userId.slice(-6).toUpperCase()}`;
 }
 
+function matchesReviewStatus(
+	isApproved: boolean,
+	status: 'all' | 'approved' | 'hidden',
+): boolean {
+	if (status === 'approved') {
+		return isApproved;
+	}
+	if (status === 'hidden') {
+		return !isApproved;
+	}
+	return true;
+}
+
+function matchesReviewText(
+	review: AdminReviewRecord,
+	customerNeedle: string,
+	searchNeedle: string,
+): boolean {
+	if (customerNeedle) {
+		const customerHaystack = `${formatReviewAuthorName(review)} ${review.userId}`.toLowerCase();
+		if (!customerHaystack.includes(customerNeedle)) {
+			return false;
+		}
+	}
+
+	if (searchNeedle) {
+		const searchHaystack = `${review.title} ${review.comment ?? ''} ${review.productName ?? ''} ${review.id}`.toLowerCase();
+		if (!searchHaystack.includes(searchNeedle)) {
+			return false;
+		}
+	}
+
+	return true;
+}
+
+function matchesReviewDateRange(
+	createdAt: string,
+	fromDate: Date | null,
+	toDate: Date | null,
+): boolean {
+	if (!fromDate && !toDate) {
+		return true;
+	}
+	const created = parseISO(createdAt);
+	if (!isValid(created)) {
+		return false;
+	}
+	const time = created.getTime();
+	if (fromDate && time < fromDate.getTime()) {
+		return false;
+	}
+	return !toDate || time <= toDate.getTime();
+}
+
+function parseReviewDate(
+	iso: string | undefined,
+	boundary: 'start' | 'end',
+): Date | null {
+	if (!iso) {
+		return null;
+	}
+	const parsed = parseISO(iso);
+	if (!isValid(parsed)) {
+		return null;
+	}
+	return boundary === 'start' ? startOfDay(parsed) : endOfDay(parsed);
+}
+
 export function filterReviewsByCriteria(
 	reviews: readonly AdminReviewRecord[],
 	criteria: ReviewsFilterCriteria,
@@ -26,15 +94,8 @@ export function filterReviewsByCriteria(
 	const productId = criteria.productId?.trim() ?? '';
 	const rating = criteria.rating ?? 'all';
 	const status = criteria.status ?? 'all';
-
-	const fromDate =
-		criteria.dateFrom && isValid(parseISO(criteria.dateFrom))
-			? startOfDay(parseISO(criteria.dateFrom))
-			: null;
-	const toDate =
-		criteria.dateTo && isValid(parseISO(criteria.dateTo))
-			? endOfDay(parseISO(criteria.dateTo))
-			: null;
+	const fromDate = parseReviewDate(criteria.dateFrom, 'start');
+	const toDate = parseReviewDate(criteria.dateTo, 'end');
 
 	return reviews.filter((review) => {
 		if (productId && review.productId !== productId) {
@@ -43,52 +104,11 @@ export function filterReviewsByCriteria(
 		if (rating !== 'all' && review.rating !== rating) {
 			return false;
 		}
-		if (status === 'approved' && !review.isApproved) {
-			return false;
-		}
-		if (status === 'hidden' && review.isApproved) {
-			return false;
-		}
-
-		if (customerNeedle) {
-			const authorName = formatReviewAuthorName(review).toLowerCase();
-			const userId = review.userId.toLowerCase();
-			if (
-				!authorName.includes(customerNeedle) &&
-				!userId.includes(customerNeedle)
-			) {
-				return false;
-			}
-		}
-
-		if (searchNeedle) {
-			const titleMatch = review.title.toLowerCase().includes(searchNeedle);
-			const commentMatch = (review.comment ?? '')
-				.toLowerCase()
-				.includes(searchNeedle);
-			const productMatch = (review.productName ?? '')
-				.toLowerCase()
-				.includes(searchNeedle);
-			const idMatch = review.id.toLowerCase().includes(searchNeedle);
-			if (!titleMatch && !commentMatch && !productMatch && !idMatch) {
-				return false;
-			}
-		}
-
-		if (fromDate || toDate) {
-			const created = parseISO(review.createdAt);
-			if (!isValid(created)) {
-				return false;
-			}
-			if (fromDate && created.getTime() < fromDate.getTime()) {
-				return false;
-			}
-			if (toDate && created.getTime() > toDate.getTime()) {
-				return false;
-			}
-		}
-
-		return true;
+		return (
+			matchesReviewStatus(review.isApproved, status) &&
+			matchesReviewText(review, customerNeedle, searchNeedle) &&
+			matchesReviewDateRange(review.createdAt, fromDate, toDate)
+		);
 	});
 }
 

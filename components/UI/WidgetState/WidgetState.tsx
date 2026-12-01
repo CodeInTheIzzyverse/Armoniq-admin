@@ -12,14 +12,17 @@ export interface WidgetSkeletonProps {
 	label?: string;
 }
 
+const TABLE_SKELETON_IDS = ['row-1', 'row-2', 'row-3', 'row-4'] as const;
+const LIST_SKELETON_IDS = ['item-1', 'item-2', 'item-3'] as const;
+const METRIC_SKELETON_IDS = ['tile-1', 'tile-2', 'tile-3', 'tile-4'] as const;
+
 export function WidgetSkeleton({
 	variant = 'list',
 	label = 'Loading dashboard widget',
 }: WidgetSkeletonProps) {
 	return (
-		<div
+		<output
 			className={`widget-skeleton widget-skeleton--${variant}`}
-			role="status"
 			aria-busy="true"
 			aria-label={label}
 		>
@@ -42,17 +45,17 @@ export function WidgetSkeleton({
 
 			{variant === 'table' && (
 				<div className="widget-skeleton__rows" aria-hidden="true">
-					{Array.from({ length: 4 }).map((_, index) => (
-						<div key={index} className="widget-skeleton__row" />
+					{TABLE_SKELETON_IDS.map((id) => (
+						<div key={id} className="widget-skeleton__row" />
 					))}
 				</div>
 			)}
 
 			{variant === 'list' && (
 				<div className="widget-skeleton__rows" aria-hidden="true">
-					{Array.from({ length: 3 }).map((_, index) => (
+					{LIST_SKELETON_IDS.map((id) => (
 						<div
-							key={index}
+							key={id}
 							className="widget-skeleton__row widget-skeleton__row--tall"
 						/>
 					))}
@@ -61,12 +64,12 @@ export function WidgetSkeleton({
 
 			{variant === 'metrics' && (
 				<div className="widget-skeleton__metrics" aria-hidden="true">
-					{Array.from({ length: 4 }).map((_, index) => (
-						<div key={index} className="widget-skeleton__tile" />
+					{METRIC_SKELETON_IDS.map((id) => (
+						<div key={id} className="widget-skeleton__tile" />
 					))}
 				</div>
 			)}
-		</div>
+		</output>
 	);
 }
 
@@ -120,7 +123,7 @@ export function WidgetEmpty({
 	actionHref,
 }: WidgetEmptyProps) {
 	return (
-		<div className="widget-state widget-state--empty" role="status">
+		<output className="widget-state widget-state--empty">
 			<span className="widget-state__icon" aria-hidden="true">
 				{icon ?? <Inbox size={22} />}
 			</span>
@@ -133,6 +136,77 @@ export function WidgetEmpty({
 					{actionLabel}
 				</Link>
 			)}
-		</div>
+		</output>
 	);
+}
+
+export interface AsyncContentStateProps {
+	isLoading: boolean;
+	isError: boolean;
+	isEmpty: boolean;
+	loadingVariant?: WidgetSkeletonProps['variant'];
+	loadingLabel: string;
+	errorTitle: string;
+	errorMessage: string;
+	onRetry?: () => void;
+	emptyTitle: string;
+	emptyDescription: string;
+	emptyIcon?: ReactNode;
+	emptyActionLabel?: string;
+	emptyActionHref?: string;
+	surfaceClassName?: string;
+	children: ReactNode;
+}
+
+export function AsyncContentState({
+	isLoading,
+	isError,
+	isEmpty,
+	loadingVariant = 'list',
+	loadingLabel,
+	errorTitle,
+	errorMessage,
+	onRetry,
+	emptyTitle,
+	emptyDescription,
+	emptyIcon,
+	emptyActionLabel,
+	emptyActionHref,
+	surfaceClassName,
+	children,
+}: AsyncContentStateProps) {
+	const wrap = (node: ReactNode) =>
+		surfaceClassName ? (
+			<div className={surfaceClassName}>{node}</div>
+		) : (
+			node
+		);
+
+	if (isLoading) {
+		return wrap(
+			<WidgetSkeleton variant={loadingVariant} label={loadingLabel} />,
+		);
+	}
+	if (isError) {
+		return wrap(
+			<WidgetError
+				title={errorTitle}
+				message={errorMessage}
+				onRetry={onRetry}
+			/>,
+		);
+	}
+	if (isEmpty) {
+		return wrap(
+			<WidgetEmpty
+				title={emptyTitle}
+				description={emptyDescription}
+				icon={emptyIcon}
+				actionLabel={emptyActionLabel}
+				actionHref={emptyActionHref}
+			/>,
+		);
+	}
+
+	return <>{children}</>;
 }

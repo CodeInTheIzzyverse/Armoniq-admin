@@ -40,6 +40,33 @@ export interface ProductFormProps {
 	initialProduct?: ProductDetail;
 }
 
+function getProductDefaultValues(
+	initialProduct?: ProductDetail,
+): ProductFormInput {
+	return {
+		name: initialProduct?.name ?? '',
+		description: initialProduct?.description ?? '',
+		price: initialProduct?.price ?? 0,
+		stock: initialProduct?.stock ?? 0,
+		categoryId: initialProduct?.categoryId ?? '',
+		subcategoryId: initialProduct?.subcategoryId ?? '',
+		isFeatured: initialProduct?.isFeatured ?? false,
+		isActive: initialProduct?.isActive ?? true,
+		specifications: specsRecordToRows(initialProduct?.specifications),
+		images: initialProduct?.images ?? [],
+	};
+}
+
+function getSubcategoryPlaceholder(
+	selectedCategoryId: string,
+	subcategoryCount: number,
+): string {
+	if (!selectedCategoryId) {
+		return 'Select a category first';
+	}
+	return subcategoryCount === 0 ? 'No subcategories available' : 'None';
+}
+
 export function ProductForm({ mode, initialProduct }: ProductFormProps) {
 	const router = useRouter();
 	const createMutation = useCreateProduct();
@@ -56,18 +83,7 @@ export function ProductForm({ mode, initialProduct }: ProductFormProps) {
 		resolver: zodResolver(productFormSchema),
 		mode: 'onTouched',
 		reValidateMode: 'onChange',
-		defaultValues: {
-			name: initialProduct?.name ?? '',
-			description: initialProduct?.description ?? '',
-			price: initialProduct?.price ?? 0,
-			stock: initialProduct?.stock ?? 0,
-			categoryId: initialProduct?.categoryId ?? '',
-			subcategoryId: initialProduct?.subcategoryId ?? '',
-			isFeatured: initialProduct?.isFeatured ?? false,
-			isActive: initialProduct?.isActive ?? true,
-			specifications: specsRecordToRows(initialProduct?.specifications),
-			images: initialProduct?.images ?? [],
-		},
+		defaultValues: getProductDefaultValues(initialProduct),
 	});
 
 	const selectedCategoryId = useWatch({ control, name: 'categoryId' });
@@ -504,11 +520,10 @@ export function ProductForm({ mode, initialProduct }: ProductFormProps) {
 								{...register('subcategoryId')}
 							>
 								<option value="">
-									{!selectedCategoryId
-										? 'Select a category first'
-										: subcategories.length === 0
-											? 'No subcategories available'
-											: 'None'}
+									{getSubcategoryPlaceholder(
+										selectedCategoryId,
+										subcategories.length,
+									)}
 								</option>
 								{subcategories.map((sub) => (
 									<option key={sub.id} value={sub.id}>

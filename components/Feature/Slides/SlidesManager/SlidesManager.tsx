@@ -25,11 +25,7 @@ import { Button } from '@/components/UI/Button/Button';
 import { ConfirmDialog } from '@/components/UI/ConfirmDialog/ConfirmDialog';
 import { SortableOrderList } from '@/components/UI/SortableOrderList/SortableOrderList';
 import { StatusBadge } from '@/components/UI/StatusBadge/StatusBadge';
-import {
-	WidgetEmpty,
-	WidgetError,
-	WidgetSkeleton,
-} from '@/components/UI/WidgetState/WidgetState';
+import { AsyncContentState } from '@/components/UI/WidgetState/WidgetState';
 import type {
 	CreateSlidePayload,
 	MarketingStatusFilter,
@@ -241,44 +237,34 @@ export function SlidesManager() {
 			</section>
 
 			{hasFilters && allSlides.length > 1 && (
-				<p className="marketing-reorder-note" role="status">
+				<output className="marketing-reorder-note">
 					Clear search and status filters to drag and reorder the full
 					carousel sequence.
-				</p>
+				</output>
 			)}
 
-			{slidesQuery.isLoading ? (
-				<div className="marketing-surface">
-					<WidgetSkeleton
-						variant="list"
-						label="Loading homepage slides"
-					/>
-				</div>
-			) : slidesQuery.isError ? (
-				<div className="marketing-surface">
-					<WidgetError
-						title="Unable to load homepage slides"
-						message="Could not retrieve hero carousel slides from the Armoniq API."
-						onRetry={() => void slidesQuery.refetch()}
-					/>
-				</div>
-			) : visibleSlides.length === 0 ? (
-				<div className="marketing-surface">
-					<WidgetEmpty
-						title={
-							hasFilters
-								? 'No slides match your filters'
-								: 'No homepage slides yet'
-						}
-						description={
-							hasFilters
-								? 'Clear your search query or status filter to view all slides.'
-								: 'Create your first hero slide with high-resolution studio photography and a call-to-action.'
-						}
-						icon={<SlidersHorizontal size={22} />}
-					/>
-				</div>
-			) : (
+			<AsyncContentState
+				isLoading={slidesQuery.isLoading}
+				isError={slidesQuery.isError}
+				isEmpty={visibleSlides.length === 0}
+				loadingVariant="list"
+				loadingLabel="Loading homepage slides"
+				errorTitle="Unable to load homepage slides"
+				errorMessage="Could not retrieve hero carousel slides from the Armoniq API."
+				onRetry={() => void slidesQuery.refetch()}
+				emptyTitle={
+					hasFilters
+						? 'No slides match your filters'
+						: 'No homepage slides yet'
+				}
+				emptyDescription={
+					hasFilters
+						? 'Clear your search query or status filter to view all slides.'
+						: 'Create your first hero slide with high-resolution studio photography and a call-to-action.'
+				}
+				emptyIcon={<SlidersHorizontal size={22} />}
+				surfaceClassName="marketing-surface"
+			>
 				<SortableOrderList
 					items={visibleSlides}
 					getItemLabel={(item) => item.title}
@@ -410,7 +396,7 @@ export function SlidesManager() {
 						</div>
 					)}
 				/>
-			)}
+			</AsyncContentState>
 
 			<SlideFormModal
 				open={modalState.open}

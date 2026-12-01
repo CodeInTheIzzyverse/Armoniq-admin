@@ -178,67 +178,68 @@ export function computeOrderStatusBreakdown(
 	});
 }
 
-export function computeSalesTrend(
+function toFiniteAmount(value: number): number {
+	return Number.isFinite(value) ? value : 0;
+}
+
+function buildDailySalesTrend(
 	orders: readonly OrderRecord[],
-	range: DashboardTimeRange,
-	referenceDate: Date = new Date(),
+	range: '7d' | '30d',
+	referenceDate: Date,
 ): SalesTrendPoint[] {
-	const nonCancelled = orders.filter((order) => order.status !== 'CANCELLED');
+	const days = range === '7d' ? 7 : 30;
+	const labelFormat = range === '7d' ? 'EEE d' : 'MMM d';
+	const interval = eachDayOfInterval({
+		start: startOfDay(subDays(referenceDate, days - 1)),
+		end: startOfDay(referenceDate),
+	});
 
-	if (range === '7d' || range === '30d') {
-		const days = range === '7d' ? 7 : 30;
-		const interval = eachDayOfInterval({
-			start: startOfDay(subDays(referenceDate, days - 1)),
-			end: startOfDay(referenceDate),
-		});
-
-		const buckets = new Map<string, SalesTrendPoint>();
-		for (const day of interval) {
+	const buckets = new Map<string, SalesTrendPoint>(
+		interval.map((day) => {
 			const key = format(day, 'yyyy-MM-dd');
-			buckets.set(key, {
+			return [
 				key,
-				label: format(day, range === '7d' ? 'EEE d' : 'MMM d'),
-				revenue: 0,
-				orders: 0,
-			});
-		}
+				{ key, label: format(day, labelFormat), revenue: 0, orders: 0 },
+			];
+		}),
+	);
 
-		for (const order of nonCancelled) {
-			const parsed = parseISO(order.createdAt);
-			if (!isValid(parsed)) {
-				continue;
-			}
-			const key = format(parsed, 'yyyy-MM-dd');
-			const bucket = buckets.get(key);
-			if (bucket) {
-				bucket.revenue += Number.isFinite(order.total)
-					? order.total
-					: 0;
-				bucket.orders += 1;
-			}
+	for (const order of orders) {
+		const parsed = parseISO(order.createdAt);
+		if (!isValid(parsed)) {
+			continue;
 		}
-
-		return Array.from(buckets.values());
+		const bucket = buckets.get(format(parsed, 'yyyy-MM-dd'));
+		if (bucket) {
+			bucket.revenue += toFiniteAmount(order.total);
+			bucket.orders += 1;
+		}
 	}
 
-	// Group by month for 90d and all-time views so charts remain legible
+	return Array.from(buckets.values());
+}
+
+function buildMonthlySalesTrend(
+	orders: readonly OrderRecord[],
+): SalesTrendPoint[] {
 	const monthBuckets = new Map<string, SalesTrendPoint>();
 
-	for (const order of nonCancelled) {
+	for (const order of orders) {
 		const parsed = parseISO(order.createdAt);
 		if (!isValid(parsed)) {
 			continue;
 		}
 		const key = format(parsed, 'yyyy-MM');
+		const amount = toFiniteAmount(order.total);
 		const existing = monthBuckets.get(key);
 		if (existing) {
-			existing.revenue += Number.isFinite(order.total) ? order.total : 0;
+			existing.revenue += amount;
 			existing.orders += 1;
 		} else {
 			monthBuckets.set(key, {
 				key,
 				label: format(parsed, 'MMM yyyy'),
-				revenue: Number.isFinite(order.total) ? order.total : 0,
+				revenue: amount,
 				orders: 1,
 			});
 		}
@@ -247,6 +248,20 @@ export function computeSalesTrend(
 	return Array.from(monthBuckets.values()).sort((a, b) =>
 		a.key.localeCompare(b.key),
 	);
+}
+
+export function computeSalesTrend(
+	orders: readonly OrderRecord[],
+	range: DashboardTimeRange,
+	referenceDate: Date = new Date(),
+): SalesTrendPoint[] {
+	const nonCancelled = orders.filter((order) => order.status !== 'CANCELLED');
+
+	if (range === '7d' || range === '30d') {
+		return buildDailySalesTrend(nonCancelled, range, referenceDate);
+	}
+
+	return buildMonthlySalesTrend(nonCancelled);
 }
 
 export function computeProductOverview(

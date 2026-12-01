@@ -95,13 +95,10 @@ export function LoginForm({ redirectTo, reason }: LoginFormProps) {
 			)}
 
 			{reason === 'signed_out' && !apiError && (
-				<div
-					className="auth-login-form__banner auth-login-form__banner--info"
-					role="status"
-				>
+				<output className="auth-login-form__banner auth-login-form__banner--info">
 					<Info size={16} aria-hidden="true" />
 					<span>You have been signed out safely.</span>
-				</div>
+				</output>
 			)}
 
 			{apiError && (

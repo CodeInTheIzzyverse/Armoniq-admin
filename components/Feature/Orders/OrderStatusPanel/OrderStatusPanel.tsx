@@ -107,9 +107,8 @@ export function OrderStatusPanel({
 			</p>
 
 			{isTerminal ? (
-				<div
+				<output
 					className={`order-panel__notice ${order.status === 'CANCELLED' ? 'order-panel__notice--danger' : 'order-panel__notice--success'}`}
-					role="status"
 				>
 					{order.status === 'CANCELLED' ? (
 						<AlertTriangle size={16} aria-hidden="true" />
@@ -121,7 +120,7 @@ export function OrderStatusPanel({
 							? 'This order reached its final delivered state and cannot transition further.'
 							: 'This order is cancelled. Inventory has been restored and no further transitions are allowed.'}
 					</span>
-				</div>
+				</output>
 			) : (
 				<PermissionGate
 					permission={ADMIN_PERMISSIONS.ORDERS_MANAGE}

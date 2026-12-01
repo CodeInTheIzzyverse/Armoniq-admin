@@ -66,13 +66,13 @@
 		align-self: flex-start;
 		padding: 0.35rem 0.8rem;
 		border-radius: $radius-pill;
-		background: rgba(255, 255, 255, 0.1);
-		border: 1px solid rgba(255, 255, 255, 0.18);
+		background: #0f172a;
+		border: 1px solid rgba(255, 255, 255, 0.24);
 		font-size: 0.72rem;
 		font-weight: 700;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
-		color: #e0f2fe;
+		color: #f8fafc;
 	}
 
 	.login-showcase__headline {
@@ -108,7 +108,7 @@
 		inline-size: 2.25rem;
 		block-size: 2.25rem;
 		border-radius: $radius-md;
-		background: rgba(255, 255, 255, 0.12);
+		background: #0f172a;
 		color: #7dd3fc;
 		flex-shrink: 0;
 		@include flex-center;

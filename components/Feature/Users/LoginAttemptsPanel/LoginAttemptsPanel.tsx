@@ -110,7 +110,7 @@ export function LoginAttemptsPanel({
 	if (!endpointAvailable) {
 		return (
 			<div className="login-attempts-surface">
-				<div className="login-attempts-notice" role="status">
+				<output className="login-attempts-notice">
 					<ShieldCheck size={22} aria-hidden="true" />
 					<div>
 						<h3>Login attempt telemetry endpoint not mounted</h3>
@@ -131,7 +131,7 @@ export function LoginAttemptsPanel({
 						<RefreshCw size={14} aria-hidden="true" />
 						<span>Check Again</span>
 					</Button>
-				</div>
+				</output>
 			</div>
 		);
 	}
@@ -289,7 +289,6 @@ export function LoginAttemptsPanel({
 				</div>
 			) : (
 				<div
-					tabIndex={0}
 					role="region"
 					aria-labelledby="login-attempts-table-caption"
 					className="login-attempts__table-wrap"

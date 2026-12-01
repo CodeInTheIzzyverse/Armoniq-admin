@@ -20,9 +20,13 @@ interface CloudinaryUploadResponse {
 	error?: { message?: string };
 }
 
+const DEFAULT_SIGNATURE_PAYLOAD: UploadSignatureRequest = {
+	folder: 'products',
+};
+
 export const mediaService = {
 	async generateSignature(
-		payload: UploadSignatureRequest = { folder: 'products' },
+		payload: UploadSignatureRequest = DEFAULT_SIGNATURE_PAYLOAD,
 	): Promise<UploadSignatureResponse> {
 		const { data } = await httpClient.post<UploadSignatureResponse>(
 			API_ENDPOINTS.MEDIA.SIGNATURE,
@@ -76,7 +80,9 @@ export const mediaService = {
 			});
 		}
 
-		const fallbackAlt = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
+		const lastDot = file.name.lastIndexOf('.');
+		const baseName = lastDot > 0 ? file.name.slice(0, lastDot) : file.name;
+		const fallbackAlt = baseName.replace(/[-_]+/g, ' ');
 
 		return {
 			url: body.secure_url ?? body.url ?? '',

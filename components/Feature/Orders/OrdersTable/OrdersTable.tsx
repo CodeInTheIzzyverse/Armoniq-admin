@@ -51,11 +51,20 @@ function SortableColumnHeader({
 	onSort: (column: OrderSortBy) => void;
 }) {
 	const isActive = activeSortBy === column;
-	const ariaSort = isActive
-		? sortOrder === 'asc'
-			? 'ascending'
-			: 'descending'
-		: undefined;
+	let ariaSort: 'ascending' | 'descending' | undefined;
+	if (isActive) {
+		ariaSort = sortOrder === 'asc' ? 'ascending' : 'descending';
+	}
+
+	let sortIcon = <ArrowUpDown size={14} />;
+	if (isActive) {
+		sortIcon =
+			sortOrder === 'asc' ? (
+				<ArrowUp size={14} />
+			) : (
+				<ArrowDown size={14} />
+			);
+	}
 
 	const ariaDescriptionAttr = {
 		'aria-description': 'Sortable',
@@ -71,15 +80,7 @@ function SortableColumnHeader({
 			>
 				<span>{label}</span>
 				<span className="orders-table__sort-icon" aria-hidden="true">
-					{isActive ? (
-						sortOrder === 'asc' ? (
-							<ArrowUp size={14} />
-						) : (
-							<ArrowDown size={14} />
-						)
-					) : (
-						<ArrowUpDown size={14} />
-					)}
+					{sortIcon}
 				</span>
 			</button>
 		</th>
@@ -95,12 +96,11 @@ export function OrdersTable({
 }: OrdersTableProps) {
 	return (
 		<div className="orders-table-block">
-			<div className="orders-table-status" role="status">
+			<output className="orders-table-status">
 				{sortAnnouncement}
-			</div>
+			</output>
 
 			<div
-				tabIndex={0}
 				role="region"
 				aria-labelledby="orders-table-caption"
 				className="orders-table-wrapper"

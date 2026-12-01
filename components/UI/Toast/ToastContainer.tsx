@@ -117,22 +117,15 @@ export function ToastContainer() {
 		>
 			{toasts.map((toast, index) => {
 				const popoverId = `armoniq-toast-${toast.id}`;
-
-				return (
-					<div
-						key={toast.id}
-						id={popoverId}
-						ref={(el) => {
-							if (el) {
-								toastNodesRef.current.set(toast.id, el);
-							} else {
-								toastNodesRef.current.delete(toast.id);
-							}
-						}}
-						popover="manual"
-						className={`toast-item toast-item--${toast.variant}`}
-						role={toast.variant === 'error' ? 'alert' : 'status'}
-					>
+				const setToastNodeRef = (el: HTMLElement | null) => {
+					if (el) {
+						toastNodesRef.current.set(toast.id, el as HTMLDivElement);
+					} else {
+						toastNodesRef.current.delete(toast.id);
+					}
+				};
+				const content = (
+					<>
 						<span className="toast-item__icon">
 							<ToastIcon variant={toast.variant} />
 						</span>
@@ -154,7 +147,34 @@ export function ToastContainer() {
 						>
 							<X size={16} aria-hidden="true" />
 						</button>
-					</div>
+					</>
+				);
+
+				if (toast.variant === 'error') {
+					return (
+						<div
+							key={toast.id}
+							id={popoverId}
+							ref={setToastNodeRef}
+							popover="manual"
+							className="toast-item toast-item--error"
+							role="alert"
+						>
+							{content}
+						</div>
+					);
+				}
+
+				return (
+					<output
+						key={toast.id}
+						id={popoverId}
+						ref={setToastNodeRef}
+						popover="manual"
+						className={`toast-item toast-item--${toast.variant}`}
+					>
+						{content}
+					</output>
 				);
 			})}
 		</div>

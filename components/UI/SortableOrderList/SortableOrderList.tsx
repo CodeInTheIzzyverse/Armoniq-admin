@@ -353,13 +353,9 @@ export function SortableOrderList<T extends { id: string }>({
 
 	return (
 		<div className="sortable-order-wrapper">
-			<div
-				className="visually-hidden"
-				role="status"
-				aria-live="polite"
-			>
+			<output className="visually-hidden" aria-live="polite">
 				{liveAnnouncement}
-			</div>
+			</output>
 
 			<ol
 				ref={listRef}

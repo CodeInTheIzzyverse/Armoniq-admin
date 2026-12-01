@@ -81,6 +81,13 @@ export function BrandLogoSlot({
 		onChangeUrl('');
 	};
 
+	let uploadActionLabel = 'Upload Asset';
+	if (isUploading) {
+		uploadActionLabel = 'Uploading...';
+	} else if (value) {
+		uploadActionLabel = 'Replace Asset';
+	}
+
 	return (
 		<div className="brand-slot">
 			<div className="brand-slot__top">
@@ -119,13 +126,7 @@ export function BrandLogoSlot({
 					className={`brand-slot__upload ${disabled || isUploading ? 'brand-slot__upload--disabled' : ''}`}
 				>
 					<Upload size={14} aria-hidden="true" />
-					<span>
-						{isUploading
-							? 'Uploading...'
-							: value
-								? 'Replace Asset'
-								: 'Upload Asset'}
-					</span>
+					<span>{uploadActionLabel}</span>
 					<input
 						type="file"
 						accept="image/*"

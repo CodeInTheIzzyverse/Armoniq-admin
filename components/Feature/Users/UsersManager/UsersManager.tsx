@@ -22,11 +22,7 @@ import { Button } from '@/components/UI/Button/Button';
 import { ConfirmDialog } from '@/components/UI/ConfirmDialog/ConfirmDialog';
 import { Pagination } from '@/components/UI/Pagination/Pagination';
 import { Tabs, type TabItem } from '@/components/UI/Tabs/Tabs';
-import {
-	WidgetEmpty,
-	WidgetError,
-	WidgetSkeleton,
-} from '@/components/UI/WidgetState/WidgetState';
+import { AsyncContentState } from '@/components/UI/WidgetState/WidgetState';
 import type {
 	AdminUserRecord,
 	UserRoleFilter,
@@ -253,72 +249,60 @@ export function UsersManager() {
 				</div>
 			</section>
 
-			{usersQuery.isLoading ? (
-				<div className="users-surface">
-					<WidgetSkeleton
-						variant="table"
-						label="Loading registered users"
-					/>
-				</div>
-			) : usersQuery.isError ? (
-				<div className="users-surface">
-					<WidgetError
-						title="Unable to load users"
-						message="Could not retrieve the administrative user directory from the Armoniq API."
-						onRetry={() => void usersQuery.refetch()}
-					/>
-				</div>
-			) : processed.users.length === 0 ? (
-				<div className="users-surface">
-					<WidgetEmpty
-						title={
-							activeFilterCount > 0
-								? 'No users match your filters'
-								: 'No registered users yet'
+			<AsyncContentState
+				isLoading={usersQuery.isLoading}
+				isError={usersQuery.isError}
+				isEmpty={processed.users.length === 0}
+				loadingVariant="table"
+				loadingLabel="Loading registered users"
+				errorTitle="Unable to load users"
+				errorMessage="Could not retrieve the administrative user directory from the Armoniq API."
+				onRetry={() => void usersQuery.refetch()}
+				emptyTitle={
+					activeFilterCount > 0
+						? 'No users match your filters'
+						: 'No registered users yet'
+				}
+				emptyDescription={
+					activeFilterCount > 0
+						? 'Clear your search query, role, status, or verification filters to view all users.'
+						: 'Registered customers and administrators will appear here.'
+				}
+				emptyIcon={<Users size={22} />}
+				surfaceClassName="users-surface"
+			>
+				<UsersTable
+					users={processed.users}
+					currentAdminId={currentAdminId}
+					sortBy={sortBy}
+					sortOrder={sortOrder}
+					sortAnnouncement={sortAnnouncement}
+					updatingUserId={
+						updateUserMutation.isPending
+							? (updateUserMutation.variables?.id ?? null)
+							: null
+					}
+					onSort={handleSort}
+					onRequestToggleStatus={(user) => {
+						if (user.isActive) {
+							setPendingToggleUser(user);
+						} else {
+							void updateUserMutation.mutateAsync({
+								id: user.id,
+								payload: { isActive: true },
+							});
 						}
-						description={
-							activeFilterCount > 0
-								? 'Clear your search query, role, status, or verification filters to view all users.'
-								: 'Registered customers and administrators will appear here.'
-						}
-						icon={<Users size={22} />}
-					/>
-				</div>
-			) : (
-				<>
-					<UsersTable
-						users={processed.users}
-						currentAdminId={currentAdminId}
-						sortBy={sortBy}
-						sortOrder={sortOrder}
-						sortAnnouncement={sortAnnouncement}
-						updatingUserId={
-							updateUserMutation.isPending
-								? (updateUserMutation.variables?.id ?? null)
-								: null
-						}
-						onSort={handleSort}
-						onRequestToggleStatus={(user) => {
-							if (user.isActive) {
-								setPendingToggleUser(user);
-							} else {
-								void updateUserMutation.mutateAsync({
-									id: user.id,
-									payload: { isActive: true },
-								});
-							}
-						}}
-					/>
+					}}
+				/>
 
-					<Pagination
-						page={processed.currentPage}
-						totalPages={processed.totalPages}
-						totalItems={processed.total}
-						limit={PAGE_SIZE}
-						onPageChange={setPage}
-					/>
-				</>
-			)}
+				<Pagination
+					page={processed.currentPage}
+					totalPages={processed.totalPages}
+					totalItems={processed.total}
+					limit={PAGE_SIZE}
+					onPageChange={setPage}
+				/>
+			</AsyncContentState>
 		</div>
 	);
 

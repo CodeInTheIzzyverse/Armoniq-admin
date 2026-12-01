@@ -17,11 +17,7 @@ import {
 	Table2,
 } from 'lucide-react';
 import { Pagination } from '@/components/UI/Pagination/Pagination';
-import {
-	WidgetEmpty,
-	WidgetError,
-	WidgetSkeleton,
-} from '@/components/UI/WidgetState/WidgetState';
+import { AsyncContentState } from '@/components/UI/WidgetState/WidgetState';
 import './DataTable.scss';
 
 export type DataTableSortDirection = 'asc' | 'desc';
@@ -76,6 +72,20 @@ const COLLATOR = new Intl.Collator(undefined, {
 	numeric: true,
 	sensitivity: 'base',
 });
+
+function renderDataTableSortIcon(
+	isActive: boolean,
+	direction: DataTableSortDirection,
+) {
+	if (!isActive) {
+		return <ArrowUpDown size={14} />;
+	}
+	return direction === 'asc' ? (
+		<ArrowUp size={14} />
+	) : (
+		<ArrowDown size={14} />
+	);
+}
 
 export function DataTable<T>({
 	caption,
@@ -264,9 +274,9 @@ export function DataTable<T>({
 
 	return (
 		<div className="ui-data-table-root">
-			<div className="ui-data-table__live-status" role="status">
+			<output className="ui-data-table__live-status">
 				{sortAnnouncement}
-			</div>
+			</output>
 
 			{showToolbar && (
 				<div className="ui-data-table__toolbar">
@@ -340,129 +350,98 @@ export function DataTable<T>({
 				</div>
 			)}
 
-			{isLoading ? (
-				<div className="ui-data-table__surface">
-					<WidgetSkeleton
-						variant="table"
-						label={`Loading ${caption}`}
-					/>
-				</div>
-			) : isError ? (
-				<div className="ui-data-table__surface">
-					<WidgetError
-						title={`Unable to load ${caption}`}
-						message="An error occurred while fetching table records."
-						onRetry={onRetry}
-					/>
-				</div>
-			) : visibleRows.length === 0 ? (
-				<div className="ui-data-table__surface">
-					<WidgetEmpty
-						title={emptyTitle}
-						description={emptyDescription}
-						icon={<Table2 size={22} />}
-					/>
-				</div>
-			) : (
-				<>
-					<div
-						tabIndex={0}
-						role="region"
-						aria-labelledby={captionId}
-						className="ui-data-table__wrapper"
-					>
-						<table className="ui-data-table">
-							<caption id={captionId} className="visually-hidden">
-								{caption}
-							</caption>
-							<thead>
-								<tr>
-									{selectable && (
-										<th
-											scope="col"
-											className="ui-data-table__check-col"
-										>
-											<input
-												ref={selectAllRef}
-												type="checkbox"
-												aria-label="Select all visible rows"
-												checked={allVisibleSelected}
-												onChange={
-													handleToggleAllVisible
-												}
-											/>
-										</th>
-									)}
-									{columns.map((column) => {
-										const isActive =
-											activeSortBy === column.id;
-										const ariaSort =
-											column.sortable && isActive
-												? activeSortDir === 'asc'
-													? 'ascending'
-													: 'descending'
-												: undefined;
-										const ariaDescriptionAttr = {
-											'aria-description': 'Sortable',
-										} as Record<string, string>;
+			<AsyncContentState
+				isLoading={isLoading}
+				isError={isError}
+				isEmpty={visibleRows.length === 0}
+				loadingVariant="table"
+				loadingLabel={`Loading ${caption}`}
+				errorTitle={`Unable to load ${caption}`}
+				errorMessage="An error occurred while fetching table records."
+				onRetry={onRetry}
+				emptyTitle={emptyTitle}
+				emptyDescription={emptyDescription}
+				emptyIcon={<Table2 size={22} />}
+				surfaceClassName="ui-data-table__surface"
+			>
+				<div
+					role="region"
+					aria-labelledby={captionId}
+					className="ui-data-table__wrapper"
+				>
+					<table className="ui-data-table">
+						<caption id={captionId} className="visually-hidden">
+							{caption}
+						</caption>
+						<thead>
+							<tr>
+								{selectable && (
+									<th
+										scope="col"
+										className="ui-data-table__check-col"
+									>
+										<input
+											ref={selectAllRef}
+											type="checkbox"
+											aria-label="Select all visible rows"
+											checked={allVisibleSelected}
+											onChange={handleToggleAllVisible}
+										/>
+									</th>
+								)}
+								{columns.map((column) => {
+									const isActive = activeSortBy === column.id;
+									let ariaSort:
+										| 'ascending'
+										| 'descending'
+										| undefined;
+									if (column.sortable && isActive) {
+										ariaSort =
+											activeSortDir === 'asc'
+												? 'ascending'
+												: 'descending';
+									}
+									const ariaDescriptionAttr = {
+										'aria-description': 'Sortable',
+									} as Record<string, string>;
 
-										return (
-											<th
-												key={column.id}
-												scope="col"
-												aria-sort={ariaSort}
-												className={
-													column.align
-														? `ui-data-table__align-${column.align}`
-														: undefined
-												}
-											>
-												{column.sortable ? (
-													<button
-														type="button"
-														className="ui-data-table__sort-btn"
-														{...ariaDescriptionAttr}
-														onClick={() =>
-															handleSortClick(
-																column,
-															)
-														}
+									return (
+										<th
+											key={column.id}
+											scope="col"
+											aria-sort={ariaSort}
+											className={
+												column.align
+													? `ui-data-table__align-${column.align}`
+													: undefined
+											}
+										>
+											{column.sortable ? (
+												<button
+													type="button"
+													className="ui-data-table__sort-btn"
+													{...ariaDescriptionAttr}
+													onClick={() =>
+														handleSortClick(column)
+													}
+												>
+													<span>{column.header}</span>
+													<span
+														className="ui-data-table__sort-icon"
+														aria-hidden="true"
 													>
-														<span>
-															{column.header}
-														</span>
-														<span
-															className="ui-data-table__sort-icon"
-															aria-hidden="true"
-														>
-															{isActive ? (
-																activeSortDir ===
-																'asc' ? (
-																	<ArrowUp
-																		size={
-																			14
-																		}
-																	/>
-																) : (
-																	<ArrowDown
-																		size={
-																			14
-																		}
-																	/>
-																)
-															) : (
-																<ArrowUpDown
-																	size={14}
-																/>
-															)}
-														</span>
-													</button>
-												) : (
-													column.header
-												)}
-											</th>
-										);
-									})}
+														{renderDataTableSortIcon(
+															isActive,
+															activeSortDir,
+														)}
+													</span>
+												</button>
+											) : (
+												column.header
+											)}
+										</th>
+									);
+								})}
 								</tr>
 							</thead>
 							<tbody>
@@ -546,8 +525,7 @@ export function DataTable<T>({
 						limit={pageSize}
 						onPageChange={setPage}
 					/>
-				</>
-			)}
+			</AsyncContentState>
 		</div>
 	);
 }

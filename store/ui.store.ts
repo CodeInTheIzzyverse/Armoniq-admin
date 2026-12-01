@@ -30,11 +30,14 @@ export interface UiState {
 
 const THEME_ORDER: readonly ThemeMode[] = ['system', 'light', 'dark'];
 
+let toastSequence = 0;
+
 function createToastId(): string {
 	if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
 		return crypto.randomUUID();
 	}
-	return `toast-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+	toastSequence += 1;
+	return `toast-${Date.now()}-${toastSequence}`;
 }
 
 export const useUiStore = create<UiState>()(

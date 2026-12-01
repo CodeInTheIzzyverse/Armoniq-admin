@@ -17,13 +17,13 @@ function isEndpointUnavailable(error: unknown): boolean {
 export const reviewsService = {
 	async listByProduct(
 		productId: string,
-		params: { page?: number; limit?: number; rating?: number } = {},
+		params?: { page?: number; limit?: number; rating?: number },
 	): Promise<PaginatedResponse<AdminReviewRecord>> {
 		const response = await httpClient.get<
 			PaginatedResponse<AdminReviewRecord>
 		>(
 			`${API_ENDPOINTS.REVIEWS}/products/${encodeURIComponent(productId)}`,
-			{ params },
+			{ params: params ?? {} },
 		);
 		return response.data;
 	},

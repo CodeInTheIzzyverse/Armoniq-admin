@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useId, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { useDialogModal } from '@/hooks/useDialogModal';
 import './AdminDialog.scss';
 
 export interface AdminDialogProps {
@@ -27,27 +28,11 @@ export function AdminDialog({
 	const titleId = useId();
 	const descriptionId = useId();
 
-	useEffect(() => {
-		const dialog = dialogRef.current;
-		if (!dialog) {
-			return;
-		}
-		if (open) {
-			if (!dialog.open) {
-				if (typeof dialog.showModal === 'function') {
-					dialog.showModal();
-				} else {
-					dialog.setAttribute('open', '');
-				}
-			}
-		} else if (dialog.open) {
-			if (typeof dialog.close === 'function') {
-				dialog.close();
-			} else {
-				dialog.removeAttribute('open');
-			}
-		}
-	}, [open]);
+	useDialogModal({
+		dialogRef,
+		open,
+		onClose,
+	});
 
 	if (!open) {
 		return null;
@@ -62,11 +47,6 @@ export function AdminDialog({
 			onCancel={(event) => {
 				event.preventDefault();
 				onClose();
-			}}
-			onClick={(event) => {
-				if (event.target === dialogRef.current) {
-					onClose();
-				}
 			}}
 		>
 			<div className="ui-dialog__surface">

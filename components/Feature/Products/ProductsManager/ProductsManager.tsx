@@ -15,11 +15,7 @@ import { PermissionGate } from '@/components/Feature/Auth/PermissionGate';
 import { ProductsTable } from '@/components/Feature/Products/ProductsTable/ProductsTable';
 import { ConfirmDialog } from '@/components/UI/ConfirmDialog/ConfirmDialog';
 import { Pagination } from '@/components/UI/Pagination/Pagination';
-import {
-	WidgetEmpty,
-	WidgetError,
-	WidgetSkeleton,
-} from '@/components/UI/WidgetState/WidgetState';
+import { AsyncContentState } from '@/components/UI/WidgetState/WidgetState';
 import type {
 	ProductDetail,
 	ProductSortBy,
@@ -36,6 +32,31 @@ const SORT_LABELS: Record<ProductSortBy, string> = {
 	rating: 'Rating',
 	createdAt: 'Created',
 };
+
+function resolveStatusFilterFlag(
+	statusFilter: 'all' | 'active' | 'inactive',
+): boolean | undefined {
+	if (statusFilter === 'active') {
+		return true;
+	}
+	if (statusFilter === 'inactive') {
+		return false;
+	}
+	return undefined;
+}
+
+function getProductDeleteDescription(
+	target: ProductDetail | null,
+	hardDelete: boolean,
+): string {
+	if (!target) {
+		return '';
+	}
+	if (hardDelete) {
+		return `"${target.name}" will be permanently removed from the database. This action cannot be undone.`;
+	}
+	return `"${target.name}" will be deactivated and hidden from storefront customers.`;
+}
 
 export function ProductsManager() {
 	const [page, setPage] = useState(1);
@@ -73,12 +94,7 @@ export function ProductsManager() {
 			search: debouncedSearch || undefined,
 			categoryId: categoryId || undefined,
 			inStock: stockFilter === 'in_stock' ? true : undefined,
-			isActive:
-				statusFilter === 'active'
-					? true
-					: statusFilter === 'inactive'
-						? false
-						: undefined,
+			isActive: resolveStatusFilterFlag(statusFilter),
 			isFeatured: featuredFilter === 'featured' ? true : undefined,
 			sortBy,
 			sortOrder,
@@ -297,67 +313,58 @@ export function ProductsManager() {
 			</section>
 
 			<section className="products-manager__surface">
-				{productsQuery.isLoading ? (
-					<WidgetSkeleton
-						variant="table"
-						label="Loading product catalog"
+				<AsyncContentState
+					isLoading={productsQuery.isLoading}
+					isError={productsQuery.isError}
+					isEmpty={products.length === 0}
+					loadingVariant="table"
+					loadingLabel="Loading product catalog"
+					errorTitle="Unable to load products"
+					errorMessage="The product catalog could not be retrieved from the Armoniq API."
+					onRetry={() => void productsQuery.refetch()}
+					emptyTitle={
+						hasActiveFilters
+							? 'No products match your filters'
+							: 'No products in your catalog yet'
+					}
+					emptyDescription={
+						hasActiveFilters
+							? 'Try broadening your search keywords or clearing active filters.'
+							: 'Add your first musical instrument or studio product to get started.'
+					}
+					emptyIcon={<Package size={22} />}
+					emptyActionLabel={
+						hasActiveFilters ? undefined : 'Create Product'
+					}
+					emptyActionHref={
+						hasActiveFilters ? undefined : APP_ROUTES.PRODUCTS_NEW
+					}
+				>
+					<ProductsTable
+						products={products}
+						categoryNames={categoryNames}
+						sortBy={sortBy}
+						sortOrder={sortOrder}
+						sortAnnouncement={sortAnnouncement}
+						togglingFeaturedId={togglingFeaturedId}
+						onSort={handleSort}
+						onToggleFeatured={handleToggleFeatured}
+						onRequestDelete={(product) => {
+							setHardDelete(false);
+							setDeleteTarget(product);
+						}}
 					/>
-				) : productsQuery.isError ? (
-					<WidgetError
-						title="Unable to load products"
-						message="The product catalog could not be retrieved from the Armoniq API."
-						onRetry={() => void productsQuery.refetch()}
-					/>
-				) : products.length === 0 ? (
-					<WidgetEmpty
-						title={
-							hasActiveFilters
-								? 'No products match your filters'
-								: 'No products in your catalog yet'
-						}
-						description={
-							hasActiveFilters
-								? 'Try broadening your search keywords or clearing active filters.'
-								: 'Add your first musical instrument or studio product to get started.'
-						}
-						icon={<Package size={22} />}
-						actionLabel={
-							hasActiveFilters ? undefined : 'Create Product'
-						}
-						actionHref={
-							hasActiveFilters
-								? undefined
-								: APP_ROUTES.PRODUCTS_NEW
-						}
-					/>
-				) : (
-					<>
-						<ProductsTable
-							products={products}
-							categoryNames={categoryNames}
-							sortBy={sortBy}
-							sortOrder={sortOrder}
-							sortAnnouncement={sortAnnouncement}
-							togglingFeaturedId={togglingFeaturedId}
-							onSort={handleSort}
-							onToggleFeatured={handleToggleFeatured}
-							onRequestDelete={(product) => {
-								setHardDelete(false);
-								setDeleteTarget(product);
-							}}
-						/>
 
-						{meta && (
-							<Pagination
-								page={meta.page}
-								totalPages={meta.pages}
-								totalItems={meta.total}
-								limit={meta.limit}
-								onPageChange={setPage}
-							/>
-						)}
-					</>
-				)}
+					{meta && (
+						<Pagination
+							page={meta.page}
+							totalPages={meta.pages}
+							totalItems={meta.total}
+							limit={meta.limit}
+							onPageChange={setPage}
+						/>
+					)}
+				</AsyncContentState>
 			</section>
 
 			<ConfirmDialog
@@ -367,13 +374,10 @@ export function ProductsManager() {
 						? 'Permanently delete product?'
 						: 'Archive product from catalog?'
 				}
-				description={
-					deleteTarget
-						? hardDelete
-							? `"${deleteTarget.name}" will be permanently removed from the database. This action cannot be undone.`
-							: `"${deleteTarget.name}" will be deactivated and hidden from storefront customers.`
-						: ''
-				}
+				description={getProductDeleteDescription(
+					deleteTarget,
+					hardDelete,
+				)}
 				confirmLabel={
 					hardDelete ? 'Delete Permanently' : 'Archive Product'
 				}

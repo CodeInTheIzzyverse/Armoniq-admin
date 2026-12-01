@@ -25,11 +25,7 @@ import {
 import { OrdersTable } from '@/components/Feature/Orders/OrdersTable/OrdersTable';
 import { Button } from '@/components/UI/Button/Button';
 import { Pagination } from '@/components/UI/Pagination/Pagination';
-import {
-	WidgetEmpty,
-	WidgetError,
-	WidgetSkeleton,
-} from '@/components/UI/WidgetState/WidgetState';
+import { AsyncContentState } from '@/components/UI/WidgetState/WidgetState';
 import type {
 	OrderSortBy,
 	OrderSortOrder,
@@ -459,56 +455,44 @@ export function OrdersManager() {
 				)}
 			</section>
 
-			{ordersQuery.isLoading ? (
-				<div className="orders-surface">
-					<WidgetSkeleton
-						variant="table"
-						label="Loading customer orders"
-					/>
-				</div>
-			) : ordersQuery.isError ? (
-				<div className="orders-surface">
-					<WidgetError
-						title="Unable to load orders"
-						message="Could not retrieve the administrative orders queue from the Armoniq API."
-						onRetry={() => void ordersQuery.refetch()}
-					/>
-				</div>
-			) : filteredAndPaginated.orders.length === 0 ? (
-				<div className="orders-surface">
-					<WidgetEmpty
-						title={
-							activeFilterCount > 0
-								? 'No orders match your filters'
-								: 'No customer orders yet'
-						}
-						description={
-							activeFilterCount > 0
-								? 'Try broadening your search, date range, customer, or status filters.'
-								: 'Completed customer checkouts from the Armoniq storefront will appear here for fulfillment.'
-						}
-						icon={<ShoppingBag size={22} />}
-					/>
-				</div>
-			) : (
-				<>
-					<OrdersTable
-						orders={filteredAndPaginated.orders}
-						sortBy={sortBy}
-						sortOrder={sortOrder}
-						sortAnnouncement={sortAnnouncement}
-						onSort={handleSort}
-					/>
+			<AsyncContentState
+				isLoading={ordersQuery.isLoading}
+				isError={ordersQuery.isError}
+				isEmpty={filteredAndPaginated.orders.length === 0}
+				loadingVariant="table"
+				loadingLabel="Loading customer orders"
+				errorTitle="Unable to load orders"
+				errorMessage="Could not retrieve the administrative orders queue from the Armoniq API."
+				onRetry={() => void ordersQuery.refetch()}
+				emptyTitle={
+					activeFilterCount > 0
+						? 'No orders match your filters'
+						: 'No customer orders yet'
+				}
+				emptyDescription={
+					activeFilterCount > 0
+						? 'Try broadening your search, date range, customer, or status filters.'
+						: 'Completed customer checkouts from the Armoniq storefront will appear here for fulfillment.'
+				}
+				emptyIcon={<ShoppingBag size={22} />}
+				surfaceClassName="orders-surface"
+			>
+				<OrdersTable
+					orders={filteredAndPaginated.orders}
+					sortBy={sortBy}
+					sortOrder={sortOrder}
+					sortAnnouncement={sortAnnouncement}
+					onSort={handleSort}
+				/>
 
-					<Pagination
-						page={filteredAndPaginated.currentPage}
-						totalPages={filteredAndPaginated.totalPages}
-						totalItems={filteredAndPaginated.total}
-						limit={PAGE_SIZE}
-						onPageChange={setPage}
-					/>
-				</>
-			)}
+				<Pagination
+					page={filteredAndPaginated.currentPage}
+					totalPages={filteredAndPaginated.totalPages}
+					totalItems={filteredAndPaginated.total}
+					limit={PAGE_SIZE}
+					onPageChange={setPage}
+				/>
+			</AsyncContentState>
 		</div>
 	);
 }

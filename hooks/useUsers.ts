@@ -19,10 +19,11 @@ import type {
 	UsersQueryParams,
 } from '@/types/user.types';
 
-export function useAdminUsers(params: UsersQueryParams = {}) {
+export function useAdminUsers(params?: UsersQueryParams) {
+	const query = params ?? {};
 	return useQuery({
-		queryKey: QUERY_KEYS.users.list(params as Record<string, unknown>),
-		queryFn: () => usersService.list(params),
+		queryKey: QUERY_KEYS.users.list(query as Record<string, unknown>),
+		queryFn: () => usersService.list(query),
 		placeholderData: keepPreviousData,
 		staleTime: 20_000,
 	});
@@ -63,14 +64,15 @@ export function useUserOrders(id: string | null) {
 }
 
 export function useLoginAttempts(
-	params: LoginAttemptsQueryParams = {},
+	params?: LoginAttemptsQueryParams,
 	enabled: boolean = true,
 ) {
+	const query = params ?? {};
 	return useQuery({
 		queryKey: QUERY_KEYS.users.loginAttempts(
-			params as Record<string, unknown>,
+			query as Record<string, unknown>,
 		),
-		queryFn: () => usersService.listLoginAttempts(params),
+		queryFn: () => usersService.listLoginAttempts(query),
 		enabled,
 		staleTime: 15_000,
 	});

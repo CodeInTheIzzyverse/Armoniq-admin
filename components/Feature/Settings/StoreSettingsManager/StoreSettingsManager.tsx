@@ -9,7 +9,12 @@ import {
 	RotateCcw,
 	Save,
 } from 'lucide-react';
-import { useForm, useWatch } from 'react-hook-form';
+import {
+	useForm,
+	useWatch,
+	type FieldErrors,
+	type UseFormRegister,
+} from 'react-hook-form';
 import { ADMIN_PERMISSIONS } from '@/constants/permissions';
 import { usePermissions } from '@/hooks/usePermissions';
 import {
@@ -42,110 +47,45 @@ import {
 } from '@/components/UI/WidgetState/WidgetState';
 import './StoreSettingsManager.scss';
 
-export function StoreSettingsManager() {
-	const { can } = usePermissions();
-	const canManage = can(ADMIN_PERMISSIONS.SETTINGS_MANAGE);
-	const [activeTab, setActiveTab] = useState<'identity' | 'logos' | 'contact'>(
-		'identity',
-	);
-	const [formAnnouncement, setFormAnnouncement] = useState('');
-
-	const settingsQuery = useStoreSettings();
-	const updateMutation = useUpdateStoreSettings();
-
-	const {
-		control,
-		register,
-		handleSubmit,
-		reset,
-		setValue,
-		formState: { errors, isDirty },
-	} = useForm<StoreSettingsFormValues>({
-		resolver: zodResolver(storeSettingsFormSchema),
-		mode: 'onTouched',
-		shouldFocusError: true,
-		defaultValues: mapSettingsRecordToFormValues(undefined),
-	});
-
-	useEffect(() => {
-		if (settingsQuery.data) {
-			reset(mapSettingsRecordToFormValues(settingsQuery.data));
-		}
-	}, [settingsQuery.data, reset]);
-
-	const watchedValues = useWatch({ control }) as StoreSettingsFormValues;
-	const liveValues: StoreSettingsFormValues = {
-		storeName: watchedValues?.storeName ?? 'Armoniq',
-		slogan: watchedValues?.slogan ?? '',
-		description: watchedValues?.description ?? '',
-		currency: watchedValues?.currency ?? 'COP',
-		isotipo: watchedValues?.isotipo ?? '',
-		headerLogo: watchedValues?.headerLogo ?? '',
-		footerLogo: watchedValues?.footerLogo ?? '',
-		favicon: watchedValues?.favicon ?? '',
+function normalizeLiveSettings(
+	watched?: Partial<StoreSettingsFormValues>,
+): StoreSettingsFormValues {
+	return {
+		storeName: watched?.storeName ?? 'Armoniq',
+		slogan: watched?.slogan ?? '',
+		description: watched?.description ?? '',
+		currency: watched?.currency ?? 'COP',
+		isotipo: watched?.isotipo ?? '',
+		headerLogo: watched?.headerLogo ?? '',
+		footerLogo: watched?.footerLogo ?? '',
+		favicon: watched?.favicon ?? '',
 		contact: {
-			email: watchedValues?.contact?.email ?? '',
-			phone: watchedValues?.contact?.phone ?? '',
-			address: watchedValues?.contact?.address ?? '',
+			email: watched?.contact?.email ?? '',
+			phone: watched?.contact?.phone ?? '',
+			address: watched?.contact?.address ?? '',
 		},
 		socialLinks: {
-			facebook: watchedValues?.socialLinks?.facebook ?? '',
-			instagram: watchedValues?.socialLinks?.instagram ?? '',
-			twitter: watchedValues?.socialLinks?.twitter ?? '',
-			youtube: watchedValues?.socialLinks?.youtube ?? '',
-			tiktok: watchedValues?.socialLinks?.tiktok ?? '',
+			facebook: watched?.socialLinks?.facebook ?? '',
+			instagram: watched?.socialLinks?.instagram ?? '',
+			twitter: watched?.socialLinks?.twitter ?? '',
+			youtube: watched?.socialLinks?.youtube ?? '',
+			tiktok: watched?.socialLinks?.tiktok ?? '',
 		},
 	};
+}
 
-	const configuredAssetsCount = countConfiguredBrandAssets(liveValues);
-	const activeSocialCount = getActiveSocialEntries(
-		liveValues.socialLinks,
-	).length;
+interface SettingsTabFieldsProps {
+	canManage: boolean;
+	errors: FieldErrors<StoreSettingsFormValues>;
+	register: UseFormRegister<StoreSettingsFormValues>;
+}
 
-	const handleValidSubmit = async (values: StoreSettingsFormValues) => {
-		setFormAnnouncement('');
-		const payload = normalizeSettingsFormToPayload(values);
-		const updated = await updateMutation.mutateAsync(payload);
-		reset(mapSettingsRecordToFormValues(updated));
-		setFormAnnouncement(
-			`Store settings saved for ${updated.storeName}.`,
-		);
-	};
-
-	const handleInvalidSubmit = () => {
-		setFormAnnouncement(
-			'Please fix the highlighted validation errors before saving store settings.',
-		);
-	};
-
-	if (settingsQuery.isLoading) {
-		return (
-			<div className="settings-manager">
-				<div className="settings-surface">
-					<WidgetSkeleton
-						variant="list"
-						label="Loading store settings"
-					/>
-				</div>
-			</div>
-		);
-	}
-
-	if (settingsQuery.isError) {
-		return (
-			<div className="settings-manager">
-				<div className="settings-surface">
-					<WidgetError
-						title="Unable to load store settings"
-						message="Could not retrieve global store branding and contact settings from the Armoniq API."
-						onRetry={() => void settingsQuery.refetch()}
-					/>
-				</div>
-			</div>
-		);
-	}
-
-	const identityTabContent = (
+function IdentitySettingsTab({
+	canManage,
+	errors,
+	register,
+}: SettingsTabFieldsProps) {
+	return (
 		<section className="settings-card" aria-label="Store identity settings">
 			<div className="settings-form__field">
 				<label
@@ -273,33 +213,14 @@ export function StoreSettingsManager() {
 			</div>
 		</section>
 	);
+}
 
-	const logosTabContent = (
-		<section className="settings-card" aria-label="Brand logos and assets">
-			<div className="brand-slots-grid">
-				{BRAND_LOGO_SLOTS.map((slot) => (
-					<BrandLogoSlot
-						key={slot.key}
-						slotKey={slot.key}
-						label={slot.label}
-						hint={slot.hint}
-						surface={slot.surface}
-						value={liveValues[slot.key] ?? ''}
-						error={errors[slot.key]?.message}
-						disabled={!canManage}
-						onChangeUrl={(nextUrl) =>
-							setValue(slot.key, nextUrl, {
-								shouldDirty: true,
-								shouldValidate: true,
-							})
-						}
-					/>
-				))}
-			</div>
-		</section>
-	);
-
-	const contactTabContent = (
+function ContactSettingsTab({
+	canManage,
+	errors,
+	register,
+}: SettingsTabFieldsProps) {
+	return (
 		<div className="settings-stack">
 			<section
 				className="settings-card"
@@ -447,27 +368,145 @@ export function StoreSettingsManager() {
 			</section>
 		</div>
 	);
+}
+
+export function StoreSettingsManager() {
+	const { can } = usePermissions();
+	const canManage = can(ADMIN_PERMISSIONS.SETTINGS_MANAGE);
+	const [activeTab, setActiveTab] = useState<'identity' | 'logos' | 'contact'>(
+		'identity',
+	);
+	const [formAnnouncement, setFormAnnouncement] = useState('');
+
+	const settingsQuery = useStoreSettings();
+	const updateMutation = useUpdateStoreSettings();
+
+	const {
+		control,
+		register,
+		handleSubmit,
+		reset,
+		setValue,
+		formState: { errors, isDirty },
+	} = useForm<StoreSettingsFormValues>({
+		resolver: zodResolver(storeSettingsFormSchema),
+		mode: 'onTouched',
+		shouldFocusError: true,
+		defaultValues: mapSettingsRecordToFormValues(undefined),
+	});
+
+	useEffect(() => {
+		if (settingsQuery.data) {
+			reset(mapSettingsRecordToFormValues(settingsQuery.data));
+		}
+	}, [settingsQuery.data, reset]);
+
+	const watchedValues = useWatch({ control }) as StoreSettingsFormValues;
+	const liveValues = normalizeLiveSettings(watchedValues);
+	const configuredAssetsCount = countConfiguredBrandAssets(liveValues);
+	const activeSocialCount = getActiveSocialEntries(
+		liveValues.socialLinks,
+	).length;
+
+	const handleValidSubmit = async (values: StoreSettingsFormValues) => {
+		setFormAnnouncement('');
+		const payload = normalizeSettingsFormToPayload(values);
+		const updated = await updateMutation.mutateAsync(payload);
+		reset(mapSettingsRecordToFormValues(updated));
+		setFormAnnouncement(`Store settings saved for ${updated.storeName}.`);
+	};
+
+	const handleInvalidSubmit = () => {
+		setFormAnnouncement(
+			'Please fix the highlighted validation errors before saving store settings.',
+		);
+	};
+
+	if (settingsQuery.isLoading) {
+		return (
+			<div className="settings-manager">
+				<div className="settings-surface">
+					<WidgetSkeleton
+						variant="list"
+						label="Loading store settings"
+					/>
+				</div>
+			</div>
+		);
+	}
+
+	if (settingsQuery.isError) {
+		return (
+			<div className="settings-manager">
+				<div className="settings-surface">
+					<WidgetError
+						title="Unable to load store settings"
+						message="Could not retrieve global store branding and contact settings from the Armoniq API."
+						onRetry={() => void settingsQuery.refetch()}
+					/>
+				</div>
+			</div>
+		);
+	}
 
 	const tabs: TabItem[] = [
 		{
 			id: 'identity',
 			label: 'Store Identity',
 			icon: <Building2 size={15} />,
-			content: identityTabContent,
+			content: (
+				<IdentitySettingsTab
+					canManage={canManage}
+					errors={errors}
+					register={register}
+				/>
+			),
 		},
 		{
 			id: 'logos',
 			label: 'Logos & Brand Marks',
 			badge: `${configuredAssetsCount}/4`,
 			icon: <ImageIcon size={15} />,
-			content: logosTabContent,
+			content: (
+				<section
+					className="settings-card"
+					aria-label="Brand logos and assets"
+				>
+					<div className="brand-slots-grid">
+						{BRAND_LOGO_SLOTS.map((slot) => (
+							<BrandLogoSlot
+								key={slot.key}
+								slotKey={slot.key}
+								label={slot.label}
+								hint={slot.hint}
+								surface={slot.surface}
+								value={liveValues[slot.key] ?? ''}
+								error={errors[slot.key]?.message}
+								disabled={!canManage}
+								onChangeUrl={(nextUrl) =>
+									setValue(slot.key, nextUrl, {
+										shouldDirty: true,
+										shouldValidate: true,
+									})
+								}
+							/>
+						))}
+					</div>
+				</section>
+			),
 		},
 		{
 			id: 'contact',
 			label: 'Contact & Social',
 			badge: activeSocialCount,
 			icon: <PhoneCall size={15} />,
-			content: contactTabContent,
+			content: (
+				<ContactSettingsTab
+					canManage={canManage}
+					errors={errors}
+					register={register}
+				/>
+			),
 		},
 	];
 
@@ -485,14 +524,10 @@ export function StoreSettingsManager() {
 				<div>
 					<div className="settings-manager__title-row">
 						<h2>Store Settings</h2>
-						{isDirty ? (
-							<StatusBadge
-								label="Unsaved Changes"
-								tone="warning"
-							/>
-						) : (
-							<StatusBadge label="Synced" tone="success" />
-						)}
+						<StatusBadge
+							label={isDirty ? 'Unsaved Changes' : 'Synced'}
+							tone={isDirty ? 'warning' : 'success'}
+						/>
 					</div>
 					<p className="settings-manager__subtitle">
 						Manage your global store name, isotipo, header/footer

@@ -182,86 +182,96 @@ export function isDateRangeValid(dateFrom?: string, dateTo?: string): boolean {
 	return from.getTime() <= to.getTime();
 }
 
+function matchesOrderSearch(order: AdminOrderDetail, needle: string): boolean {
+	if (!needle) {
+		return true;
+	}
+	const cleanCodeNeedle = needle.startsWith('#') ? needle.slice(1) : needle;
+	const fields = [
+		order.id,
+		order.id.slice(-8),
+		order.trackingNumber ?? '',
+		order.shippingCarrier ?? '',
+		formatCustomerDisplayName(order),
+		order.customer?.email ?? '',
+	];
+	if (
+		fields.some((field) => {
+			const lower = field.toLowerCase();
+			return lower.includes(needle) || lower.includes(cleanCodeNeedle);
+		})
+	) {
+		return true;
+	}
+	return order.items.some((item) =>
+		item.name.toLowerCase().includes(needle),
+	);
+}
+
+function matchesOrderCustomer(
+	order: AdminOrderDetail,
+	needle: string,
+): boolean {
+	if (!needle) {
+		return true;
+	}
+	const fields = [
+		formatCustomerDisplayName(order),
+		order.customer?.email ?? '',
+		order.customer?.phone ?? '',
+		order.userId,
+	];
+	return fields.some((field) => field.toLowerCase().includes(needle));
+}
+
+function matchesOrderDateRange(
+	createdAt: string,
+	fromDate: Date | null,
+	toDate: Date | null,
+): boolean {
+	if (!fromDate && !toDate) {
+		return true;
+	}
+	const createdDate = parseISO(createdAt);
+	if (!isValid(createdDate)) {
+		return false;
+	}
+	const time = createdDate.getTime();
+	if (fromDate && time < fromDate.getTime()) {
+		return false;
+	}
+	return !toDate || time <= toDate.getTime();
+}
+
+function parseBoundaryDate(
+	iso: string | undefined,
+	boundary: 'start' | 'end',
+): Date | null {
+	if (!iso) {
+		return null;
+	}
+	const parsed = parseISO(iso);
+	if (!isValid(parsed)) {
+		return null;
+	}
+	return boundary === 'start' ? startOfDay(parsed) : endOfDay(parsed);
+}
+
 export function filterOrdersByCriteria(
 	orders: readonly AdminOrderDetail[],
 	criteria: OrdersFilterCriteria,
 ): AdminOrderDetail[] {
 	const searchNeedle = criteria.search?.trim().toLowerCase() ?? '';
 	const customerNeedle = criteria.customer?.trim().toLowerCase() ?? '';
-	const fromDate =
-		criteria.dateFrom && isValid(parseISO(criteria.dateFrom))
-			? startOfDay(parseISO(criteria.dateFrom))
-			: null;
-	const toDate =
-		criteria.dateTo && isValid(parseISO(criteria.dateTo))
-			? endOfDay(parseISO(criteria.dateTo))
-			: null;
+	const fromDate = parseBoundaryDate(criteria.dateFrom, 'start');
+	const toDate = parseBoundaryDate(criteria.dateTo, 'end');
 
-	return orders.filter((order) => {
-		if (searchNeedle) {
-			const idMatch = order.id.toLowerCase().includes(searchNeedle);
-			const shortIdMatch = order.id
-				.slice(-8)
-				.toLowerCase()
-				.includes(searchNeedle.replace(/^#/, ''));
-			const trackingMatch = (order.trackingNumber ?? '')
-				.toLowerCase()
-				.includes(searchNeedle);
-			const carrierMatch = (order.shippingCarrier ?? '')
-				.toLowerCase()
-				.includes(searchNeedle);
-			const itemMatch = order.items.some((item) =>
-				item.name.toLowerCase().includes(searchNeedle),
-			);
-			const customerInSearch =
-				formatCustomerDisplayName(order)
-					.toLowerCase()
-					.includes(searchNeedle) ||
-				(order.customer?.email ?? '')
-					.toLowerCase()
-					.includes(searchNeedle);
-			if (
-				!idMatch &&
-				!shortIdMatch &&
-				!trackingMatch &&
-				!carrierMatch &&
-				!itemMatch &&
-				!customerInSearch
-			) {
-				return false;
-			}
-		}
-
-		if (customerNeedle) {
-			const fullName = formatCustomerDisplayName(order).toLowerCase();
-			const email = (order.customer?.email ?? '').toLowerCase();
-			const phone = (order.customer?.phone ?? '').toLowerCase();
-			const userId = order.userId.toLowerCase();
-			if (
-				!fullName.includes(customerNeedle) &&
-				!email.includes(customerNeedle) &&
-				!phone.includes(customerNeedle) &&
-				!userId.includes(customerNeedle)
-			) {
-				return false;
-			}
-		}
-
-		if (fromDate || toDate) {
-			const createdDate = parseISO(order.createdAt);
-			if (!isValid(createdDate)) {
-				return false;
-			}
-			if (fromDate && createdDate.getTime() < fromDate.getTime()) {
-				return false;
-			}
-			if (toDate && createdDate.getTime() > toDate.getTime()) {
-				return false;
-			}
-		}
-
-		return true;
-	});
+	return orders.filter(
+		(order) =>
+			matchesOrderSearch(order, searchNeedle) &&
+			matchesOrderCustomer(order, customerNeedle) &&
+			matchesOrderDateRange(order.createdAt, fromDate, toDate),
+	);
 }
 
 export function computeOrderSummaryMetrics(

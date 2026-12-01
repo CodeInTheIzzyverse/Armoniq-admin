@@ -9,36 +9,37 @@ import type {
 } from '@/types/blog.types';
 
 function cleanQuery(
-	params: BlogPostsQueryParams = {},
+	params?: BlogPostsQueryParams,
 ): Record<string, string | number> {
+	const source = params ?? {};
 	const cleaned: Record<string, string | number> = {};
-	if (params.page !== undefined) {
-		cleaned.page = params.page;
+	if (source.page !== undefined) {
+		cleaned.page = source.page;
 	}
-	if (params.limit !== undefined) {
-		cleaned.limit = Math.min(50, Math.max(1, params.limit));
+	if (source.limit !== undefined) {
+		cleaned.limit = Math.min(50, Math.max(1, source.limit));
 	}
-	if (params.status) {
-		cleaned.status = params.status;
+	if (source.status) {
+		cleaned.status = source.status;
 	}
-	if (params.tag?.trim()) {
-		cleaned.tag = params.tag.trim();
+	if (source.tag?.trim()) {
+		cleaned.tag = source.tag.trim();
 	}
-	if (params.search?.trim()) {
-		cleaned.search = params.search.trim();
+	if (source.search?.trim()) {
+		cleaned.search = source.search.trim();
 	}
-	if (params.sortBy) {
-		cleaned.sortBy = params.sortBy;
+	if (source.sortBy) {
+		cleaned.sortBy = source.sortBy;
 	}
-	if (params.sortOrder) {
-		cleaned.sortOrder = params.sortOrder;
+	if (source.sortOrder) {
+		cleaned.sortOrder = source.sortOrder;
 	}
 	return cleaned;
 }
 
 export const blogService = {
 	async listAdmin(
-		params: BlogPostsQueryParams = {},
+		params?: BlogPostsQueryParams,
 	): Promise<PaginatedResponse<BlogPostRecord>> {
 		const response = await httpClient.get<
 			PaginatedResponse<BlogPostRecord>

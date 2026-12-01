@@ -82,10 +82,8 @@ export function createHttpClient(baseURL: string = getApiBaseUrl()): AxiosInstan
 					return instance(originalRequest!);
 				} catch (refreshError) {
 					authCallbacks.onUnauthorized?.();
-					return Promise.reject(
-						ApiClientError.fromAxiosError(
-							refreshError as AxiosError<ApiErrorPayload>,
-						),
+					throw ApiClientError.fromAxiosError(
+						refreshError as AxiosError<ApiErrorPayload>,
 					);
 				}
 			}
@@ -94,7 +92,7 @@ export function createHttpClient(baseURL: string = getApiBaseUrl()): AxiosInstan
 				authCallbacks.onForbidden?.();
 			}
 
-			return Promise.reject(ApiClientError.fromAxiosError(error));
+			throw ApiClientError.fromAxiosError(error);
 		},
 	);
 

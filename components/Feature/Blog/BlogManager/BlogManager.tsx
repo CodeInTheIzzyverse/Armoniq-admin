@@ -36,11 +36,7 @@ import { Button } from '@/components/UI/Button/Button';
 import { ConfirmDialog } from '@/components/UI/ConfirmDialog/ConfirmDialog';
 import { Pagination } from '@/components/UI/Pagination/Pagination';
 import { StatusBadge } from '@/components/UI/StatusBadge/StatusBadge';
-import {
-	WidgetEmpty,
-	WidgetError,
-	WidgetSkeleton,
-} from '@/components/UI/WidgetState/WidgetState';
+import { AsyncContentState } from '@/components/UI/WidgetState/WidgetState';
 import type {
 	BlogPostRecord,
 	BlogPostStatus,
@@ -50,6 +46,142 @@ import type {
 import './BlogManager.scss';
 
 const PAGE_SIZE = 10;
+
+interface BlogPostCardProps {
+	post: BlogPostRecord;
+	isMutating: boolean;
+	onStatusTransition: (post: BlogPostRecord, status: BlogPostStatus) => void;
+	onDeleteRequest: (post: BlogPostRecord) => void;
+}
+
+function BlogPostCard({
+	post,
+	isMutating,
+	onStatusTransition,
+	onDeleteRequest,
+}: BlogPostCardProps) {
+	const statusMeta = BLOG_STATUS_META[post.status];
+	const readingMins = estimateReadingTimeMinutes(post.content);
+	const editHref = `${APP_ROUTES.BLOG}/${encodeURIComponent(post.id)}`;
+	const dateLabel = post.publishedAt
+		? `Published ${formatShortDate(post.publishedAt)}`
+		: `Created ${formatShortDate(post.createdAt)}`;
+
+	return (
+		<li className="blog-card">
+			<div className="blog-card__cover">
+				{post.coverImage ? (
+					/* eslint-disable-next-line @next/next/no-img-element */
+					<img src={post.coverImage} alt={post.title} loading="lazy" />
+				) : (
+					<FileText size={24} aria-hidden="true" />
+				)}
+			</div>
+
+			<div className="blog-card__body">
+				<div className="blog-card__top">
+					<div>
+						<Link href={editHref} className="blog-card__title">
+							{post.title}
+						</Link>
+						<p className="blog-card__slug font-mono">
+							/blog/{post.slug}
+						</p>
+					</div>
+					<StatusBadge
+						label={statusMeta.label}
+						tone={statusMeta.tone}
+					/>
+				</div>
+
+				{post.excerpt && (
+					<p className="blog-card__excerpt">{post.excerpt}</p>
+				)}
+
+				<div className="blog-card__meta">
+					<span>By {formatBlogAuthorName(post)}</span>
+					<span className="blog-card__meta-item">
+						<Clock size={12} aria-hidden="true" />
+						<span>{readingMins} min read</span>
+					</span>
+					<span>{dateLabel}</span>
+				</div>
+
+				{post.tags.length > 0 && (
+					<div className="blog-card__tags">
+						{post.tags.map((tag) => (
+							<span key={tag} className="blog-card__tag">
+								#{tag}
+							</span>
+						))}
+					</div>
+				)}
+
+				<div className="blog-card__actions">
+					<PermissionGate permission={ADMIN_PERMISSIONS.BLOG_MANAGE}>
+						<Link
+							href={editHref}
+							className="blog-action-btn"
+							aria-label={`Edit post ${post.title}`}
+						>
+							<Pencil size={14} aria-hidden="true" />
+							<span>Edit</span>
+						</Link>
+
+						{post.status !== 'PUBLISHED' ? (
+							<button
+								type="button"
+								className="blog-action-btn blog-action-btn--publish"
+								disabled={isMutating}
+								onClick={() =>
+									onStatusTransition(post, 'PUBLISHED')
+								}
+							>
+								<Globe size={14} aria-hidden="true" />
+								<span>Publish</span>
+							</button>
+						) : (
+							<>
+								<button
+									type="button"
+									className="blog-action-btn"
+									disabled={isMutating}
+									onClick={() =>
+										onStatusTransition(post, 'DRAFT')
+									}
+								>
+									<FileEdit size={14} aria-hidden="true" />
+									<span>Move to Draft</span>
+								</button>
+								<button
+									type="button"
+									className="blog-action-btn"
+									disabled={isMutating}
+									onClick={() =>
+										onStatusTransition(post, 'ARCHIVED')
+									}
+								>
+									<Archive size={14} aria-hidden="true" />
+									<span>Unpublish</span>
+								</button>
+							</>
+						)}
+
+						<button
+							type="button"
+							className="blog-action-btn blog-action-btn--danger"
+							aria-label={`Delete post ${post.title}`}
+							onClick={() => onDeleteRequest(post)}
+						>
+							<Trash2 size={14} aria-hidden="true" />
+							<span>Delete</span>
+						</button>
+					</PermissionGate>
+				</div>
+			</div>
+		</li>
+	);
+}
 
 export function BlogManager() {
 	const [page, setPage] = useState(1);
@@ -271,245 +403,56 @@ export function BlogManager() {
 				</div>
 			</section>
 
-			{postsQuery.isLoading ? (
-				<div className="blog-surface">
-					<WidgetSkeleton
-						variant="list"
-						label="Loading blog posts"
-					/>
-				</div>
-			) : postsQuery.isError ? (
-				<div className="blog-surface">
-					<WidgetError
-						title="Unable to load blog posts"
-						message="Could not retrieve editorial posts from the Armoniq API."
-						onRetry={() => void postsQuery.refetch()}
-					/>
-				</div>
-			) : posts.length === 0 ? (
-				<div className="blog-surface">
-					<WidgetEmpty
-						title={
-							activeFilterCount > 0
-								? 'No blog posts match your filters'
-								: 'No blog posts yet'
-						}
-						description={
-							activeFilterCount > 0
-								? 'Clear your search query, tag, or status filter to view all articles.'
-								: 'Write your first gear guide, studio tutorial, or instrument spotlight for Armoniq.'
-						}
-						icon={<FileText size={22} />}
-					/>
-				</div>
-			) : (
-				<>
-					<ul
-						className="blog-list"
-						aria-label="Editorial blog posts list"
-					>
-						{posts.map((post) => {
-							const statusMeta = BLOG_STATUS_META[post.status];
-							const readingMins = estimateReadingTimeMinutes(
-								post.content,
-							);
-							const isMutatingThis =
+			<AsyncContentState
+				isLoading={postsQuery.isLoading}
+				isError={postsQuery.isError}
+				isEmpty={posts.length === 0}
+				loadingVariant="list"
+				loadingLabel="Loading blog posts"
+				errorTitle="Unable to load blog posts"
+				errorMessage="Could not retrieve editorial posts from the Armoniq API."
+				onRetry={() => void postsQuery.refetch()}
+				emptyTitle={
+					activeFilterCount > 0
+						? 'No blog posts match your filters'
+						: 'No blog posts yet'
+				}
+				emptyDescription={
+					activeFilterCount > 0
+						? 'Clear your search query, tag, or status filter to view all articles.'
+						: 'Write your first gear guide, studio tutorial, or instrument spotlight for Armoniq.'
+				}
+				emptyIcon={<FileText size={22} />}
+				surfaceClassName="blog-surface"
+			>
+				<ul
+					className="blog-list"
+					aria-label="Editorial blog posts list"
+				>
+					{posts.map((post) => (
+						<BlogPostCard
+							key={post.id}
+							post={post}
+							isMutating={
 								updateMutation.isPending &&
-								updateMutation.variables?.id === post.id;
-							const editHref = `${APP_ROUTES.BLOG}/${encodeURIComponent(post.id)}`;
+								updateMutation.variables?.id === post.id
+							}
+							onStatusTransition={(target, nextStatus) =>
+								void handleStatusTransition(target, nextStatus)
+							}
+							onDeleteRequest={setDeletingPost}
+						/>
+					))}
+				</ul>
 
-							return (
-								<li key={post.id} className="blog-card">
-									<div className="blog-card__cover">
-										{post.coverImage ? (
-											/* eslint-disable-next-line @next/next/no-img-element */
-											<img
-												src={post.coverImage}
-												alt={post.title}
-												loading="lazy"
-											/>
-										) : (
-											<FileText
-												size={24}
-												aria-hidden="true"
-											/>
-										)}
-									</div>
-
-									<div className="blog-card__body">
-										<div className="blog-card__top">
-											<div>
-												<Link
-													href={editHref}
-													className="blog-card__title"
-												>
-													{post.title}
-												</Link>
-												<p className="blog-card__slug font-mono">
-													/blog/{post.slug}
-												</p>
-											</div>
-											<StatusBadge
-												label={statusMeta.label}
-												tone={statusMeta.tone}
-											/>
-										</div>
-
-										{post.excerpt && (
-											<p className="blog-card__excerpt">
-												{post.excerpt}
-											</p>
-										)}
-
-										<div className="blog-card__meta">
-											<span>
-												By {formatBlogAuthorName(post)}
-											</span>
-											<span className="blog-card__meta-item">
-												<Clock
-													size={12}
-													aria-hidden="true"
-												/>
-												<span>
-													{readingMins} min read
-												</span>
-											</span>
-											<span>
-												{post.publishedAt
-													? `Published ${formatShortDate(post.publishedAt)}`
-													: `Created ${formatShortDate(post.createdAt)}`}
-											</span>
-										</div>
-
-										{post.tags.length > 0 && (
-											<div className="blog-card__tags">
-												{post.tags.map((tag) => (
-													<span
-														key={tag}
-														className="blog-card__tag"
-													>
-														#{tag}
-													</span>
-												))}
-											</div>
-										)}
-
-										<div className="blog-card__actions">
-											<PermissionGate
-												permission={
-													ADMIN_PERMISSIONS.BLOG_MANAGE
-												}
-											>
-												<Link
-													href={editHref}
-													className="blog-action-btn"
-													aria-label={`Edit post ${post.title}`}
-												>
-													<Pencil
-														size={14}
-														aria-hidden="true"
-													/>
-													<span>Edit</span>
-												</Link>
-
-												{post.status !== 'PUBLISHED' ? (
-													<button
-														type="button"
-														className="blog-action-btn blog-action-btn--publish"
-														disabled={
-															isMutatingThis
-														}
-														onClick={() =>
-															void handleStatusTransition(
-																post,
-																'PUBLISHED',
-															)
-														}
-													>
-														<Globe
-															size={14}
-															aria-hidden="true"
-														/>
-														<span>Publish</span>
-													</button>
-												) : (
-													<>
-														<button
-															type="button"
-															className="blog-action-btn"
-															disabled={
-																isMutatingThis
-															}
-															onClick={() =>
-																void handleStatusTransition(
-																	post,
-																	'DRAFT',
-																)
-															}
-														>
-															<FileEdit
-																size={14}
-																aria-hidden="true"
-															/>
-															<span>
-																Move to Draft
-															</span>
-														</button>
-														<button
-															type="button"
-															className="blog-action-btn"
-															disabled={
-																isMutatingThis
-															}
-															onClick={() =>
-																void handleStatusTransition(
-																	post,
-																	'ARCHIVED',
-																)
-															}
-														>
-															<Archive
-																size={14}
-																aria-hidden="true"
-															/>
-															<span>
-																Unpublish
-															</span>
-														</button>
-													</>
-												)}
-
-												<button
-													type="button"
-													className="blog-action-btn blog-action-btn--danger"
-													aria-label={`Delete post ${post.title}`}
-													onClick={() =>
-														setDeletingPost(post)
-													}
-												>
-													<Trash2
-														size={14}
-														aria-hidden="true"
-													/>
-													<span>Delete</span>
-												</button>
-											</PermissionGate>
-										</div>
-									</div>
-								</li>
-							);
-						})}
-					</ul>
-
-					<Pagination
-						page={meta?.page ?? page}
-						totalPages={Math.max(1, meta?.pages ?? 1)}
-						totalItems={meta?.total ?? posts.length}
-						limit={PAGE_SIZE}
-						onPageChange={setPage}
-					/>
-				</>
-			)}
+				<Pagination
+					page={meta?.page ?? page}
+					totalPages={Math.max(1, meta?.pages ?? 1)}
+					totalItems={meta?.total ?? posts.length}
+					limit={PAGE_SIZE}
+					onPageChange={setPage}
+				/>
+			</AsyncContentState>
 
 			<ConfirmDialog
 				open={Boolean(deletingPost)}

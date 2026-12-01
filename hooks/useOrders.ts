@@ -19,10 +19,11 @@ import type {
 	UpdateOrderTrackingPayload,
 } from '@/types/order.types';
 
-export function useAdminOrders(params: OrdersQueryParams = {}) {
+export function useAdminOrders(params?: OrdersQueryParams) {
+	const query = params ?? {};
 	return useQuery({
-		queryKey: QUERY_KEYS.orders.list(params as Record<string, unknown>),
-		queryFn: () => ordersService.listAdmin(params),
+		queryKey: QUERY_KEYS.orders.list(query as Record<string, unknown>),
+		queryFn: () => ordersService.listAdmin(query),
 		placeholderData: keepPreviousData,
 		staleTime: 20_000,
 	});

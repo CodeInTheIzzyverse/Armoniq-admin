@@ -8,9 +8,11 @@ import type {
 } from '@/types/marketing.types';
 import { httpClient } from './http-client';
 
+const DEFAULT_BANNER_PARAMS: BannersQueryParams = { page: 1, limit: 100 };
+
 export const bannersService = {
 	async list(
-		params: BannersQueryParams = { page: 1, limit: 100 },
+		params: BannersQueryParams = DEFAULT_BANNER_PARAMS,
 	): Promise<PaginatedResponse<BannerRecord>> {
 		const { data } = await httpClient.get<PaginatedResponse<BannerRecord>>(
 			API_ENDPOINTS.BANNERS,

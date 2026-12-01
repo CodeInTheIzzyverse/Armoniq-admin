@@ -75,6 +75,27 @@ export function getUserInitials(
 	return (user.email.trim()[0] ?? 'U').toUpperCase();
 }
 
+function matchesUserFlags(
+	user: AdminUserRecord,
+	role: string,
+	status: string,
+	verification: string,
+): boolean {
+	if (role !== 'all' && user.role !== role) {
+		return false;
+	}
+	if (status === 'active' && !user.isActive) {
+		return false;
+	}
+	if (status === 'inactive' && user.isActive) {
+		return false;
+	}
+	if (verification === 'verified' && !user.isEmailVerified) {
+		return false;
+	}
+	return !(verification === 'unverified' && user.isEmailVerified);
+}
+
 export function filterUsersByCriteria(
 	users: readonly AdminUserRecord[],
 	criteria: UsersFilterCriteria,
@@ -85,38 +106,14 @@ export function filterUsersByCriteria(
 	const verification = criteria.verification ?? 'all';
 
 	return users.filter((user) => {
-		if (role !== 'all' && user.role !== role) {
+		if (!matchesUserFlags(user, role, status, verification)) {
 			return false;
 		}
-		if (status === 'active' && !user.isActive) {
-			return false;
+		if (!needle) {
+			return true;
 		}
-		if (status === 'inactive' && user.isActive) {
-			return false;
-		}
-		if (verification === 'verified' && !user.isEmailVerified) {
-			return false;
-		}
-		if (verification === 'unverified' && user.isEmailVerified) {
-			return false;
-		}
-
-		if (needle) {
-			const fullName = formatUserFullName(user).toLowerCase();
-			const email = user.email.toLowerCase();
-			const phone = (user.phone ?? '').toLowerCase();
-			const id = user.id.toLowerCase();
-			if (
-				!fullName.includes(needle) &&
-				!email.includes(needle) &&
-				!phone.includes(needle) &&
-				!id.includes(needle)
-			) {
-				return false;
-			}
-		}
-
-		return true;
+		const haystack = `${formatUserFullName(user)} ${user.email} ${user.phone ?? ''} ${user.id}`.toLowerCase();
+		return haystack.includes(needle);
 	});
 }
 
@@ -309,6 +306,19 @@ export function computeLoginAttemptMetrics(
 	};
 }
 
+function matchesAttemptOutcome(
+	success: boolean,
+	outcome: 'all' | 'success' | 'failed',
+): boolean {
+	if (outcome === 'success') {
+		return success;
+	}
+	if (outcome === 'failed') {
+		return !success;
+	}
+	return true;
+}
+
 export function filterLoginAttempts(
 	attempts: readonly LoginAttemptRecord[],
 	filters: {
@@ -322,23 +332,16 @@ export function filterLoginAttempts(
 	const reason = filters.reason ?? 'all';
 
 	return attempts.filter((attempt) => {
-		if (outcome === 'success' && !attempt.success) {
-			return false;
-		}
-		if (outcome === 'failed' && attempt.success) {
+		if (!matchesAttemptOutcome(attempt.success, outcome)) {
 			return false;
 		}
 		if (reason !== 'all' && attempt.reason !== reason) {
 			return false;
 		}
-		if (needle) {
-			const emailMatch = attempt.email.toLowerCase().includes(needle);
-			const ipMatch = attempt.ip.toLowerCase().includes(needle);
-			const uaMatch = attempt.userAgent.toLowerCase().includes(needle);
-			if (!emailMatch && !ipMatch && !uaMatch) {
-				return false;
-			}
+		if (!needle) {
+			return true;
 		}
-		return true;
+		const haystack = `${attempt.email} ${attempt.ip} ${attempt.userAgent}`.toLowerCase();
+		return haystack.includes(needle);
 	});
 }

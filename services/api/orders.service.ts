@@ -10,42 +10,43 @@ import type {
 } from '@/types/order.types';
 
 function cleanQueryParams(
-	params: OrdersQueryParams = {},
+	params?: OrdersQueryParams,
 ): Record<string, string | number> {
+	const source = params ?? {};
 	const cleaned: Record<string, string | number> = {};
-	if (params.page !== undefined) {
-		cleaned.page = params.page;
+	if (source.page !== undefined) {
+		cleaned.page = source.page;
 	}
-	if (params.limit !== undefined) {
-		cleaned.limit = params.limit;
+	if (source.limit !== undefined) {
+		cleaned.limit = source.limit;
 	}
-	if (params.status) {
-		cleaned.status = params.status;
+	if (source.status) {
+		cleaned.status = source.status;
 	}
-	if (params.paymentStatus) {
-		cleaned.paymentStatus = params.paymentStatus;
+	if (source.paymentStatus) {
+		cleaned.paymentStatus = source.paymentStatus;
 	}
-	if (params.paymentMethod) {
-		cleaned.paymentMethod = params.paymentMethod;
+	if (source.paymentMethod) {
+		cleaned.paymentMethod = source.paymentMethod;
 	}
-	if (params.userId?.trim()) {
-		cleaned.userId = params.userId.trim();
+	if (source.userId?.trim()) {
+		cleaned.userId = source.userId.trim();
 	}
-	if (params.search?.trim()) {
-		cleaned.search = params.search.trim();
+	if (source.search?.trim()) {
+		cleaned.search = source.search.trim();
 	}
-	if (params.sortBy) {
-		cleaned.sortBy = params.sortBy;
+	if (source.sortBy) {
+		cleaned.sortBy = source.sortBy;
 	}
-	if (params.sortOrder) {
-		cleaned.sortOrder = params.sortOrder;
+	if (source.sortOrder) {
+		cleaned.sortOrder = source.sortOrder;
 	}
 	return cleaned;
 }
 
 export const ordersService = {
 	async listAdmin(
-		params: OrdersQueryParams = {},
+		params?: OrdersQueryParams,
 	): Promise<PaginatedResponse<AdminOrderDetail>> {
 		const response = await httpClient.get<
 			PaginatedResponse<AdminOrderDetail>
@@ -96,9 +97,9 @@ export const ordersService = {
 
 	async cancel(
 		id: string,
-		payload: CancelOrderPayload = {},
+		payload?: CancelOrderPayload,
 	): Promise<AdminOrderDetail> {
-		const body: CancelOrderPayload = payload.reason?.trim()
+		const body: CancelOrderPayload = payload?.reason?.trim()
 			? { reason: payload.reason.trim() }
 			: {};
 		const response = await httpClient.patch<AdminOrderDetail>(

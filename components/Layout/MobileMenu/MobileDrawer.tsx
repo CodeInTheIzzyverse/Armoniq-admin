@@ -8,6 +8,7 @@ import { BRAND } from '@/constants/brand';
 import { ADMIN_NAV_GROUPS, APP_ROUTES } from '@/constants/routes';
 import { isNavItemActive } from '@/components/Layout/Navbar/Sidebar';
 import { NavIcon } from '@/components/UI/NavIcon/NavIcon';
+import { useDialogModal } from '@/hooks/useDialogModal';
 import { usePermissions } from '@/hooks/usePermissions';
 import { useUiStore } from '@/store/ui.store';
 import './MobileDrawer.scss';
@@ -27,26 +28,11 @@ export function MobileDrawer() {
 		),
 	})).filter((group) => group.items.length > 0);
 
-	useEffect(() => {
-		const dialog = dialogRef.current;
-		if (!dialog) {
-			return;
-		}
-
-		if (isOpen && !dialog.open) {
-			if (typeof dialog.showModal === 'function') {
-				dialog.showModal();
-			} else {
-				dialog.setAttribute('open', '');
-			}
-		} else if (!isOpen && dialog.open) {
-			if (typeof dialog.close === 'function') {
-				dialog.close();
-			} else {
-				dialog.removeAttribute('open');
-			}
-		}
-	}, [isOpen]);
+	useDialogModal({
+		dialogRef,
+		open: isOpen,
+		onClose: closeDrawer,
+	});
 
 	useEffect(() => {
 		if (previousPathnameRef.current !== pathname) {
@@ -64,11 +50,6 @@ export function MobileDrawer() {
 			onCancel={(event) => {
 				event.preventDefault();
 				closeDrawer();
-			}}
-			onClick={(event) => {
-				if (event.target === dialogRef.current) {
-					closeDrawer();
-				}
 			}}
 		>
 			<div className="mobile-drawer__sheet">

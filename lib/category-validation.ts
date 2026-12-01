@@ -11,14 +11,26 @@ const nameCollator = new Intl.Collator(undefined, {
 	sensitivity: 'base',
 });
 
+function trimBoundaryDashes(value: string): string {
+	let start = 0;
+	let end = value.length;
+	while (start < end && value.codePointAt(start) === 45) {
+		start += 1;
+	}
+	while (end > start && value.codePointAt(end - 1) === 45) {
+		end -= 1;
+	}
+	return value.slice(start, end);
+}
+
 export function toSlugPreview(value: string): string {
-	return value
+	const collapsed = value
 		.normalize('NFD')
 		.replace(/[\u0300-\u036f]/g, '')
 		.toLowerCase()
 		.trim()
-		.replace(/[^a-z0-9]+/g, '-')
-		.replace(/^-+|-+$/g, '');
+		.replace(/[^a-z0-9]+/g, '-');
+	return trimBoundaryDashes(collapsed);
 }
 
 export function hasDuplicateName(

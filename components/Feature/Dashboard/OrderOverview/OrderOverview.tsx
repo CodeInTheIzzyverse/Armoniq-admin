@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { ShoppingBag } from 'lucide-react';
 import { APP_ROUTES } from '@/constants/routes';
 import {
@@ -78,6 +79,137 @@ export function OrderOverview({
 	isError,
 	onRetry,
 }: OrderOverviewProps) {
+	let content: ReactNode;
+	if (isLoading) {
+		content = (
+			<WidgetSkeleton variant="table" label="Loading recent orders" />
+		);
+	} else if (isError) {
+		content = (
+			<WidgetError
+				title="Unable to load recent orders"
+				message="Could not retrieve the administrative order queue."
+				onRetry={onRetry}
+			/>
+		);
+	} else if (orders.length === 0) {
+		content = (
+			<WidgetEmpty
+				title="No orders recorded yet"
+				description="When customers complete checkout on Armoniq, their orders and fulfillment statuses will appear here."
+				icon={<ShoppingBag size={22} />}
+				actionLabel="Go to Orders"
+				actionHref={APP_ROUTES.ORDERS}
+			/>
+		);
+	} else {
+		content = (
+			<>
+				<ul
+					className="order-pipeline"
+					aria-label="Order counts by status"
+				>
+					{statusBreakdown.map((item) => (
+						<li
+							key={item.status}
+							className="order-pipeline__item"
+						>
+							<span
+								className="order-pipeline__dot"
+								style={{ backgroundColor: item.color }}
+								aria-hidden="true"
+							/>
+							<span className="order-pipeline__label">
+								{item.label}
+							</span>
+							<strong className="order-pipeline__count font-mono">
+								{item.count}
+							</strong>
+						</li>
+					))}
+				</ul>
+
+				<div
+					role="region"
+					aria-labelledby="recent-orders-caption"
+					className="table-wrapper"
+				>
+					<table className="recent-orders-table">
+						<caption
+							id="recent-orders-caption"
+							className="visually-hidden"
+						>
+							Recent customer orders
+						</caption>
+						<thead>
+							<tr>
+								<th scope="col">Order</th>
+								<th scope="col">Customer</th>
+								<th scope="col">Items</th>
+								<th scope="col">Total</th>
+								<th scope="col">Status</th>
+								<th scope="col">Payment</th>
+								<th scope="col">Date</th>
+							</tr>
+						</thead>
+						<tbody>
+							{orders.map((order) => {
+								const totalUnits = order.items.reduce(
+									(sum, item) => sum + item.quantity,
+									0,
+								);
+								return (
+									<tr key={order.id}>
+										<th
+											scope="row"
+											className="recent-orders-table__code font-mono"
+										>
+											{formatOrderCode(order.id)}
+										</th>
+										<td>
+											<span className="recent-orders-table__customer">
+												{formatCustomerName(order)}
+											</span>
+										</td>
+										<td className="font-mono">
+											{totalUnits}{' '}
+											{totalUnits === 1
+												? 'unit'
+												: 'units'}
+										</td>
+										<td className="recent-orders-table__total font-mono">
+											{formatCurrency(order.total)}
+										</td>
+										<td>
+											<StatusBadge
+												label={order.status}
+												tone={getOrderTone(
+													order.status,
+												)}
+											/>
+										</td>
+										<td>
+											<StatusBadge
+												label={order.paymentStatus}
+												tone={getPaymentTone(
+													order.paymentStatus,
+												)}
+												dot={false}
+											/>
+										</td>
+										<td className="recent-orders-table__date">
+											{formatShortDate(order.createdAt)}
+										</td>
+									</tr>
+								);
+							})}
+						</tbody>
+					</table>
+				</div>
+			</>
+		);
+	}
+
 	return (
 		<DashboardWidget
 			title="Order Overview"
@@ -86,133 +218,7 @@ export function OrderOverview({
 			actionLabel="All Orders"
 			actionHref={APP_ROUTES.ORDERS}
 		>
-			{isLoading ? (
-				<WidgetSkeleton
-					variant="table"
-					label="Loading recent orders"
-				/>
-			) : isError ? (
-				<WidgetError
-					title="Unable to load recent orders"
-					message="Could not retrieve the administrative order queue."
-					onRetry={onRetry}
-				/>
-			) : orders.length === 0 ? (
-				<WidgetEmpty
-					title="No orders recorded yet"
-					description="When customers complete checkout on Armoniq, their orders and fulfillment statuses will appear here."
-					icon={<ShoppingBag size={22} />}
-					actionLabel="Go to Orders"
-					actionHref={APP_ROUTES.ORDERS}
-				/>
-			) : (
-				<>
-					<ul
-						className="order-pipeline"
-						aria-label="Order counts by status"
-					>
-						{statusBreakdown.map((item) => (
-							<li
-								key={item.status}
-								className="order-pipeline__item"
-							>
-								<span
-									className="order-pipeline__dot"
-									style={{ backgroundColor: item.color }}
-									aria-hidden="true"
-								/>
-								<span className="order-pipeline__label">
-									{item.label}
-								</span>
-								<strong className="order-pipeline__count font-mono">
-									{item.count}
-								</strong>
-							</li>
-						))}
-					</ul>
-
-					<div
-						tabIndex={0}
-						role="region"
-						aria-labelledby="recent-orders-caption"
-						className="table-wrapper"
-					>
-						<table className="recent-orders-table">
-							<caption
-								id="recent-orders-caption"
-								className="visually-hidden"
-							>
-								Recent customer orders
-							</caption>
-							<thead>
-								<tr>
-									<th scope="col">Order</th>
-									<th scope="col">Customer</th>
-									<th scope="col">Items</th>
-									<th scope="col">Total</th>
-									<th scope="col">Status</th>
-									<th scope="col">Payment</th>
-									<th scope="col">Date</th>
-								</tr>
-							</thead>
-							<tbody>
-								{orders.map((order) => {
-									const totalUnits = order.items.reduce(
-										(sum, item) => sum + item.quantity,
-										0,
-									);
-									return (
-										<tr key={order.id}>
-											<th
-												scope="row"
-												className="recent-orders-table__code font-mono"
-											>
-												{formatOrderCode(order.id)}
-											</th>
-											<td>
-												<span className="recent-orders-table__customer">
-													{formatCustomerName(order)}
-												</span>
-											</td>
-											<td className="font-mono">
-												{totalUnits}{' '}
-												{totalUnits === 1
-													? 'unit'
-													: 'units'}
-											</td>
-											<td className="recent-orders-table__total font-mono">
-												{formatCurrency(order.total)}
-											</td>
-											<td>
-												<StatusBadge
-													label={order.status}
-													tone={getOrderTone(
-														order.status,
-													)}
-												/>
-											</td>
-											<td>
-												<StatusBadge
-													label={order.paymentStatus}
-													tone={getPaymentTone(
-														order.paymentStatus,
-													)}
-													dot={false}
-												/>
-											</td>
-											<td className="recent-orders-table__date">
-												{formatShortDate(
-													order.createdAt,
-												)}
-											</td>
-										</tr>
-									);
-								})}
-							</tbody>
-						</table>
-					</div>
-				</>
-			)}
+			{content}
 		</DashboardWidget>
 	);
 }

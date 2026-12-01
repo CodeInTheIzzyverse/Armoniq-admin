@@ -18,10 +18,11 @@ import type {
 	UpdateBlogPostPayload,
 } from '@/types/blog.types';
 
-export function useAdminBlogPosts(params: BlogPostsQueryParams = {}) {
+export function useAdminBlogPosts(params?: BlogPostsQueryParams) {
+	const query = params ?? {};
 	return useQuery({
-		queryKey: QUERY_KEYS.blog.list(params as Record<string, unknown>),
-		queryFn: () => blogService.listAdmin(params),
+		queryKey: QUERY_KEYS.blog.list(query as Record<string, unknown>),
+		queryFn: () => blogService.listAdmin(query),
 		placeholderData: keepPreviousData,
 		staleTime: 20_000,
 	});

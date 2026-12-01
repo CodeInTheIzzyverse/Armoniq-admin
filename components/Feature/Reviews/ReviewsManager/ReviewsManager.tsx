@@ -35,11 +35,7 @@ import { Button } from '@/components/UI/Button/Button';
 import { ConfirmDialog } from '@/components/UI/ConfirmDialog/ConfirmDialog';
 import { Pagination } from '@/components/UI/Pagination/Pagination';
 import { StatusBadge } from '@/components/UI/StatusBadge/StatusBadge';
-import {
-	WidgetEmpty,
-	WidgetError,
-	WidgetSkeleton,
-} from '@/components/UI/WidgetState/WidgetState';
+import { AsyncContentState } from '@/components/UI/WidgetState/WidgetState';
 import type {
 	AdminReviewRecord,
 	ReviewSortBy,
@@ -70,6 +66,101 @@ function StarRatingDisplay({ rating }: { rating: number }) {
 			))}
 			<span className="review-stars__score font-mono">{rating}.0</span>
 		</div>
+	);
+}
+
+interface ReviewModerationCardProps {
+	review: AdminReviewRecord;
+	isModerating: boolean;
+	onToggleModeration: (review: AdminReviewRecord) => void;
+	onDeleteRequest: (review: AdminReviewRecord) => void;
+}
+
+function ReviewModerationCard({
+	review,
+	isModerating,
+	onToggleModeration,
+	onDeleteRequest,
+}: ReviewModerationCardProps) {
+	const authorName = formatReviewAuthorName(review);
+
+	return (
+		<li className="review-card">
+			<div className="review-card__top">
+				<div className="review-card__heading">
+					<StarRatingDisplay rating={review.rating} />
+					<h3 className="review-card__title">{review.title}</h3>
+				</div>
+
+				<StatusBadge
+					label={review.isApproved ? 'Approved' : 'Hidden'}
+					tone={review.isApproved ? 'success' : 'warning'}
+				/>
+			</div>
+
+			{review.comment && (
+				<p className="review-card__comment">{review.comment}</p>
+			)}
+
+			<div className="review-card__meta">
+				<Link
+					href={`${APP_ROUTES.PRODUCTS}/${encodeURIComponent(review.productId)}`}
+					className="review-card__meta-link"
+				>
+					<Package size={13} aria-hidden="true" />
+					<span>
+						{review.productName ||
+							`Product ${review.productId.slice(-6).toUpperCase()}`}
+					</span>
+				</Link>
+
+				<Link
+					href={`${APP_ROUTES.USERS}/${encodeURIComponent(review.userId)}`}
+					className="review-card__meta-link"
+				>
+					<span>By {authorName}</span>
+				</Link>
+
+				<span className="review-card__date">
+					<time dateTime={review.createdAt}>
+						{formatShortDate(review.createdAt)}
+					</time>{' '}
+					({formatRelativeTime(review.createdAt)})
+				</span>
+			</div>
+
+			<PermissionGate permission={ADMIN_PERMISSIONS.REVIEWS_MODERATE}>
+				<div className="review-card__actions">
+					<button
+						type="button"
+						className={`review-action-btn ${review.isApproved ? '' : 'review-action-btn--approve'}`}
+						disabled={isModerating}
+						onClick={() => onToggleModeration(review)}
+					>
+						{review.isApproved ? (
+							<EyeOff size={14} aria-hidden="true" />
+						) : (
+							<CheckCircle2 size={14} aria-hidden="true" />
+						)}
+						<span>
+							{review.isApproved
+								? 'Hide Review'
+								: 'Approve Review'}
+						</span>
+					</button>
+
+					<button
+						type="button"
+						className="review-action-btn review-action-btn--danger"
+						aria-label={`Delete review ${review.title}`}
+						onClick={() => onDeleteRequest(review)}
+					>
+						<Trash2 size={14} aria-hidden="true" />
+						<span>Delete</span>
+					</button>
+				</div>
+			</PermissionGate>
+		</li>
 	);
 }
 
@@ -450,179 +541,59 @@ export function ReviewsManager() {
 				</div>
 			</section>
 
-			{isLoading ? (
-				<div className="reviews-surface">
-					<WidgetSkeleton
-						variant="list"
-						label="Loading product reviews"
-					/>
-				</div>
-			) : isError ? (
-				<div className="reviews-surface">
-					<WidgetError
-						title="Unable to load reviews"
-						message="Could not retrieve customer product reviews from the Armoniq API."
-						onRetry={() => void refetch()}
-					/>
-				</div>
-			) : pagedReviews.length === 0 ? (
-				<div className="reviews-surface">
-					<WidgetEmpty
-						title={
-							activeFilterCount > 0
-								? 'No reviews match your filters'
-								: 'No product reviews yet'
-						}
-						description={
-							activeFilterCount > 0
-								? 'Clear one or more filters to browse all customer reviews.'
-								: 'Customer ratings and reviews submitted on the Armoniq storefront will appear here for moderation.'
-						}
-						icon={<MessageSquareQuote size={22} />}
-					/>
-				</div>
-			) : (
-				<>
-					<ul
-						className="reviews-list"
-						aria-label="Product reviews moderation queue"
-					>
-						{pagedReviews.map((review) => {
-							const authorName = formatReviewAuthorName(review);
-							const isModeratingThis =
+			<AsyncContentState
+				isLoading={isLoading}
+				isError={isError}
+				isEmpty={pagedReviews.length === 0}
+				loadingVariant="list"
+				loadingLabel="Loading product reviews"
+				errorTitle="Unable to load reviews"
+				errorMessage="Could not retrieve customer product reviews from the Armoniq API."
+				onRetry={() => void refetch()}
+				emptyTitle={
+					activeFilterCount > 0
+						? 'No reviews match your filters'
+						: 'No product reviews yet'
+				}
+				emptyDescription={
+					activeFilterCount > 0
+						? 'Clear one or more filters to browse all customer reviews.'
+						: 'Customer ratings and reviews submitted on the Armoniq storefront will appear here for moderation.'
+				}
+				emptyIcon={<MessageSquareQuote size={22} />}
+				surfaceClassName="reviews-surface"
+			>
+				<ul
+					className="reviews-list"
+					aria-label="Product reviews moderation queue"
+				>
+					{pagedReviews.map((review) => (
+						<ReviewModerationCard
+							key={review.id}
+							review={review}
+							isModerating={
 								moderateMutation.isPending &&
-								moderateMutation.variables?.id === review.id;
+								moderateMutation.variables?.id === review.id
+							}
+							onToggleModeration={(target) =>
+								moderateMutation.mutate({
+									id: target.id,
+									isApproved: !target.isApproved,
+								})
+							}
+							onDeleteRequest={setDeletingReview}
+						/>
+					))}
+				</ul>
 
-							return (
-								<li key={review.id} className="review-card">
-									<div className="review-card__top">
-										<div className="review-card__heading">
-											<StarRatingDisplay
-												rating={review.rating}
-											/>
-											<h3 className="review-card__title">
-												{review.title}
-											</h3>
-										</div>
-
-										<StatusBadge
-											label={
-												review.isApproved
-													? 'Approved'
-													: 'Hidden'
-											}
-											tone={
-												review.isApproved
-													? 'success'
-													: 'warning'
-											}
-										/>
-									</div>
-
-									{review.comment && (
-										<p className="review-card__comment">
-											{review.comment}
-										</p>
-									)}
-
-									<div className="review-card__meta">
-										<Link
-											href={`${APP_ROUTES.PRODUCTS}/${encodeURIComponent(review.productId)}`}
-											className="review-card__meta-link"
-										>
-											<Package
-												size={13}
-												aria-hidden="true"
-											/>
-											<span>
-												{review.productName ||
-													`Product ${review.productId.slice(-6).toUpperCase()}`}
-											</span>
-										</Link>
-
-										<Link
-											href={`${APP_ROUTES.USERS}/${encodeURIComponent(review.userId)}`}
-											className="review-card__meta-link"
-										>
-											<span>By {authorName}</span>
-										</Link>
-
-										<span className="review-card__date">
-											<time dateTime={review.createdAt}>
-												{formatShortDate(
-													review.createdAt,
-												)}
-											</time>{' '}
-											({formatRelativeTime(review.createdAt)})
-										</span>
-									</div>
-
-									<PermissionGate
-										permission={
-											ADMIN_PERMISSIONS.REVIEWS_MODERATE
-										}
-									>
-										<div className="review-card__actions">
-											<button
-												type="button"
-												className={`review-action-btn ${review.isApproved ? '' : 'review-action-btn--approve'}`}
-												disabled={isModeratingThis}
-												onClick={() =>
-													moderateMutation.mutate({
-														id: review.id,
-														isApproved:
-															!review.isApproved,
-													})
-												}
-											>
-												{review.isApproved ? (
-													<EyeOff
-														size={14}
-														aria-hidden="true"
-													/>
-												) : (
-													<CheckCircle2
-														size={14}
-														aria-hidden="true"
-													/>
-												)}
-												<span>
-													{review.isApproved
-														? 'Hide Review'
-														: 'Approve Review'}
-												</span>
-											</button>
-
-											<button
-												type="button"
-												className="review-action-btn review-action-btn--danger"
-												aria-label={`Delete review ${review.title}`}
-												onClick={() =>
-													setDeletingReview(review)
-												}
-											>
-												<Trash2
-													size={14}
-													aria-hidden="true"
-												/>
-												<span>Delete</span>
-											</button>
-										</div>
-									</PermissionGate>
-								</li>
-							);
-						})}
-					</ul>
-
-					<Pagination
-						page={safePage}
-						totalPages={totalPages}
-						totalItems={filteredReviews.length}
-						limit={PAGE_SIZE}
-						onPageChange={setPage}
-					/>
-				</>
-			)}
+				<Pagination
+					page={safePage}
+					totalPages={totalPages}
+					totalItems={filteredReviews.length}
+					limit={PAGE_SIZE}
+					onPageChange={setPage}
+				/>
+			</AsyncContentState>
 
 			<ConfirmDialog
 				open={Boolean(deletingReview)}

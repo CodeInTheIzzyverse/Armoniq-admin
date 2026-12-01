@@ -30,11 +30,7 @@ import {
 	StatusBadge,
 	type StatusTone,
 } from '@/components/UI/StatusBadge/StatusBadge';
-import {
-	WidgetEmpty,
-	WidgetError,
-	WidgetSkeleton,
-} from '@/components/UI/WidgetState/WidgetState';
+import { AsyncContentState } from '@/components/UI/WidgetState/WidgetState';
 import type {
 	BannerRecord,
 	BannerScheduleState,
@@ -265,44 +261,34 @@ export function BannersManager() {
 			</section>
 
 			{hasFilters && allBanners.length > 1 && (
-				<p className="marketing-reorder-note" role="status">
+				<output className="marketing-reorder-note">
 					Clear search and status filters to drag and reorder the full
 					banner sequence.
-				</p>
+				</output>
 			)}
 
-			{bannersQuery.isLoading ? (
-				<div className="marketing-surface">
-					<WidgetSkeleton
-						variant="list"
-						label="Loading promotional banners"
-					/>
-				</div>
-			) : bannersQuery.isError ? (
-				<div className="marketing-surface">
-					<WidgetError
-						title="Unable to load banners"
-						message="Could not retrieve promotional banners from the Armoniq API."
-						onRetry={() => void bannersQuery.refetch()}
-					/>
-				</div>
-			) : visibleBanners.length === 0 ? (
-				<div className="marketing-surface">
-					<WidgetEmpty
-						title={
-							hasFilters
-								? 'No banners match your filters'
-								: 'No promotional banners yet'
-						}
-						description={
-							hasFilters
-								? 'Clear your search query or status filter to view all banners.'
-								: 'Create your first storefront banner to promote seasonal sales and new instrument launches.'
-						}
-						icon={<ImageIcon size={22} />}
-					/>
-				</div>
-			) : (
+			<AsyncContentState
+				isLoading={bannersQuery.isLoading}
+				isError={bannersQuery.isError}
+				isEmpty={visibleBanners.length === 0}
+				loadingVariant="list"
+				loadingLabel="Loading promotional banners"
+				errorTitle="Unable to load banners"
+				errorMessage="Could not retrieve promotional banners from the Armoniq API."
+				onRetry={() => void bannersQuery.refetch()}
+				emptyTitle={
+					hasFilters
+						? 'No banners match your filters'
+						: 'No promotional banners yet'
+				}
+				emptyDescription={
+					hasFilters
+						? 'Clear your search query or status filter to view all banners.'
+						: 'Create your first storefront banner to promote seasonal sales and new instrument launches.'
+				}
+				emptyIcon={<ImageIcon size={22} />}
+				surfaceClassName="marketing-surface"
+			>
 				<SortableOrderList
 					items={visibleBanners}
 					getItemLabel={(item) => item.title}
@@ -438,7 +424,7 @@ export function BannersManager() {
 						);
 					}}
 				/>
-			)}
+			</AsyncContentState>
 
 			<BannerFormModal
 				open={modalState.open}

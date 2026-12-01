@@ -39,11 +39,7 @@ import { SubcategoryFormModal } from '@/components/Feature/Categories/Subcategor
 import { Button } from '@/components/UI/Button/Button';
 import { ConfirmDialog } from '@/components/UI/ConfirmDialog/ConfirmDialog';
 import { StatusBadge } from '@/components/UI/StatusBadge/StatusBadge';
-import {
-	WidgetEmpty,
-	WidgetError,
-	WidgetSkeleton,
-} from '@/components/UI/WidgetState/WidgetState';
+import { AsyncContentState } from '@/components/UI/WidgetState/WidgetState';
 import type {
 	CategorySortBy,
 	CategoryStatusFilter,
@@ -57,6 +53,289 @@ import './CategoriesManager.scss';
 type DeleteTarget =
 	| { kind: 'category'; item: CategoryRecord }
 	| { kind: 'subcategory'; item: SubcategoryRecord };
+
+function getDeleteDialogCopy(
+	deleteTarget: DeleteTarget | null,
+	allowed: boolean,
+): { title: string; description: string; confirmLabel: string } {
+	const name = deleteTarget?.item.name ?? '';
+	if (!allowed) {
+		return {
+			title: `Cannot delete ${deleteTarget?.kind ?? 'item'}`,
+			description: `"${name}" cannot be deleted while dependent records exist.`,
+			confirmLabel: 'Understood',
+		};
+	}
+
+	const isCategory = deleteTarget?.kind === 'category';
+	return {
+		title: isCategory ? 'Delete category?' : 'Delete subcategory?',
+		description: `Are you sure you want to permanently delete "${name}"?`,
+		confirmLabel: isCategory ? 'Delete Category' : 'Delete Subcategory',
+	};
+}
+
+interface SubcategoryRowProps {
+	subcategory: SubcategoryRecord;
+	productCount: number;
+	onEdit: (subcategory: SubcategoryRecord) => void;
+	onDelete: (subcategory: SubcategoryRecord) => void;
+}
+
+function SubcategoryRowItem({
+	subcategory,
+	productCount,
+	onEdit,
+	onDelete,
+}: SubcategoryRowProps) {
+	const subCheck = canDeleteSubcategory({ productCount });
+
+	return (
+		<li className="subcategory-row">
+			<div className="subcategory-row__info">
+				<span className="subcategory-row__name">{subcategory.name}</span>
+				<span className="subcategory-row__slug font-mono">
+					/{subcategory.slug}
+				</span>
+			</div>
+
+			<div className="subcategory-row__meta">
+				<StatusBadge
+					label={subcategory.isActive ? 'Active' : 'Inactive'}
+					tone={subcategory.isActive ? 'info' : 'neutral'}
+					dot={false}
+				/>
+				<span className="category-count-pill font-mono">
+					{productCount} prod
+				</span>
+
+				<PermissionGate permission={ADMIN_PERMISSIONS.CATEGORIES_MANAGE}>
+					<button
+						type="button"
+						className="subcategory-row__btn"
+						onClick={() => onEdit(subcategory)}
+						aria-label={`Edit subcategory ${subcategory.name}`}
+					>
+						<Pencil size={14} aria-hidden="true" />
+					</button>
+					<button
+						type="button"
+						className={`subcategory-row__btn ${
+							subCheck.allowed
+								? 'subcategory-row__btn--danger'
+								: 'subcategory-row__btn--locked'
+						}`}
+						onClick={() => onDelete(subcategory)}
+						aria-label={`Delete subcategory ${subcategory.name}`}
+						title={
+							subCheck.allowed
+								? 'Delete subcategory'
+								: subCheck.reasons.join(' ')
+						}
+					>
+						{subCheck.allowed ? (
+							<Trash2 size={14} aria-hidden="true" />
+						) : (
+							<Lock size={14} aria-hidden="true" />
+						)}
+					</button>
+				</PermissionGate>
+			</div>
+		</li>
+	);
+}
+
+interface CategoryAccordionCardProps {
+	category: CategoryRecord;
+	childSubs: readonly SubcategoryRecord[];
+	productCount: number;
+	subcategoryProductCounts: ReadonlyMap<string, number>;
+	isOpen: boolean;
+	onToggle: (id: string, open: boolean) => void;
+	onViewDetail: (category: CategoryRecord) => void;
+	onEditCategory: (category: CategoryRecord) => void;
+	onAddSubcategory: (categoryId: string) => void;
+	onDeleteCategory: (category: CategoryRecord) => void;
+	onEditSubcategory: (subcategory: SubcategoryRecord) => void;
+	onDeleteSubcategory: (subcategory: SubcategoryRecord) => void;
+}
+
+function CategoryAccordionCard({
+	category,
+	childSubs,
+	productCount,
+	subcategoryProductCounts,
+	isOpen,
+	onToggle,
+	onViewDetail,
+	onEditCategory,
+	onAddSubcategory,
+	onDeleteCategory,
+	onEditSubcategory,
+	onDeleteSubcategory,
+}: CategoryAccordionCardProps) {
+	const deleteCheck = canDeleteCategory({
+		subcategoryCount: childSubs.length,
+		productCount,
+	});
+
+	return (
+		<div className="category-card">
+			<details
+				className="category-accordion-item"
+				open={isOpen}
+				onToggle={(event) => {
+					const target = event.currentTarget as HTMLDetailsElement;
+					if (target.open !== isOpen) {
+						onToggle(category.id, target.open);
+					}
+				}}
+			>
+				<summary className="category-accordion-item__summary">
+					<span
+						className="category-accordion-item__chevron"
+						aria-hidden="true"
+					>
+						<ChevronDown size={17} />
+					</span>
+
+					<span className="category-accordion-item__thumb">
+						{category.image ? (
+							// eslint-disable-next-line @next/next/no-img-element
+							<img
+								src={category.image}
+								alt=""
+								className="category-accordion-item__img"
+							/>
+						) : (
+							<Layers size={17} aria-hidden="true" />
+						)}
+					</span>
+
+					<span className="category-accordion-item__info">
+						<span className="category-accordion-item__name">
+							{category.name}
+						</span>
+						<span className="category-accordion-item__slug font-mono">
+							/{category.slug}
+						</span>
+					</span>
+
+					<span className="category-accordion-item__badges">
+						<StatusBadge
+							label={category.isActive ? 'Active' : 'Inactive'}
+							tone={category.isActive ? 'success' : 'neutral'}
+						/>
+						<span className="category-count-pill font-mono">
+							<FolderTree size={12} aria-hidden="true" />
+							{childSubs.length} sub
+						</span>
+						<span className="category-count-pill font-mono">
+							<Package size={12} aria-hidden="true" />
+							{productCount} prod
+						</span>
+					</span>
+				</summary>
+
+				<div className="category-accordion-item__panel">
+					<div className="category-panel-bar">
+						<p className="category-panel-bar__desc">
+							{category.description || 'No description provided.'}
+						</p>
+						<div className="category-panel-bar__actions">
+							<button
+								type="button"
+								className="taxonomy-action-btn"
+								onClick={() => onViewDetail(category)}
+								aria-label={`View ${category.name} details`}
+							>
+								<Eye size={15} aria-hidden="true" />
+								<span>View</span>
+							</button>
+
+							<PermissionGate
+								permission={ADMIN_PERMISSIONS.CATEGORIES_MANAGE}
+							>
+								<button
+									type="button"
+									className="taxonomy-action-btn"
+									onClick={() => onEditCategory(category)}
+									aria-label={`Edit ${category.name}`}
+								>
+									<Pencil size={15} aria-hidden="true" />
+									<span>Edit</span>
+								</button>
+
+								<button
+									type="button"
+									className="taxonomy-action-btn"
+									onClick={() =>
+										onAddSubcategory(category.id)
+									}
+									aria-label={`Add subcategory to ${category.name}`}
+								>
+									<Plus size={15} aria-hidden="true" />
+									<span>Subcategory</span>
+								</button>
+
+								<button
+									type="button"
+									className={`taxonomy-action-btn ${
+										deleteCheck.allowed
+											? 'taxonomy-action-btn--danger'
+											: 'taxonomy-action-btn--locked'
+									}`}
+									onClick={() => onDeleteCategory(category)}
+									aria-label={`Delete ${category.name}`}
+									title={
+										deleteCheck.allowed
+											? 'Delete category'
+											: deleteCheck.reasons.join(' ')
+									}
+								>
+									{deleteCheck.allowed ? (
+										<Trash2 size={15} aria-hidden="true" />
+									) : (
+										<Lock size={15} aria-hidden="true" />
+									)}
+									<span>Delete</span>
+								</button>
+							</PermissionGate>
+						</div>
+					</div>
+
+					<div className="subcategories-block">
+						<p className="subcategories-block__title">
+							Subcategories ({childSubs.length})
+						</p>
+						{childSubs.length === 0 ? (
+							<p className="subcategories-block__empty">
+								No subcategories assigned to {category.name}{' '}
+								yet.
+							</p>
+						) : (
+							<ul className="subcategories-list">
+								{childSubs.map((sub) => (
+									<SubcategoryRowItem
+										key={sub.id}
+										subcategory={sub}
+										productCount={
+											subcategoryProductCounts.get(
+												sub.id,
+											) ?? 0
+										}
+										onEdit={onEditSubcategory}
+										onDelete={onDeleteSubcategory}
+									/>
+								))}
+							</ul>
+						)}
+					</div>
+				</div>
+			</details>
+		</div>
+	);
+}
 
 export function CategoriesManager() {
 	const [search, setSearch] = useState('');
@@ -444,399 +723,87 @@ export function CategoriesManager() {
 					Category hierarchy
 				</h2>
 
-				{isLoading ? (
-					<div className="categories-manager__surface">
-						<WidgetSkeleton
-							variant="list"
-							label="Loading categories and subcategories"
-						/>
-					</div>
-				) : isError ? (
-					<div className="categories-manager__surface">
-						<WidgetError
-							title="Unable to load categories"
-							message="Could not retrieve the taxonomy from the Armoniq API."
-							onRetry={() => {
-								void categoriesQuery.refetch();
-								void subcategoriesQuery.refetch();
-							}}
-						/>
-					</div>
-				) : visibleCategories.length === 0 ? (
-					<div className="categories-manager__surface">
-						<WidgetEmpty
-							title={
-								hasFilters
-									? 'No categories match your filters'
-									: 'No categories configured yet'
-							}
-							description={
-								hasFilters
-									? 'Try clearing your search term or status filter.'
-									: 'Create your first top-level category (such as Guitars, Keyboards, or Studio Gear).'
-							}
-							icon={<FolderTree size={22} />}
-						/>
-					</div>
-				) : (
+				<AsyncContentState
+					isLoading={isLoading}
+					isError={isError}
+					isEmpty={visibleCategories.length === 0}
+					loadingVariant="list"
+					loadingLabel="Loading categories and subcategories"
+					errorTitle="Unable to load categories"
+					errorMessage="Could not retrieve the taxonomy from the Armoniq API."
+					onRetry={() => {
+						void categoriesQuery.refetch();
+						void subcategoriesQuery.refetch();
+					}}
+					emptyTitle={
+						hasFilters
+							? 'No categories match your filters'
+							: 'No categories configured yet'
+					}
+					emptyDescription={
+						hasFilters
+							? 'Try clearing your search term or status filter.'
+							: 'Create your first top-level category (such as Guitars, Keyboards, or Studio Gear).'
+					}
+					emptyIcon={<FolderTree size={22} />}
+					surfaceClassName="categories-manager__surface"
+				>
 					<div className="categories-list">
-						{visibleCategories.map((category) => {
-							const childSubs =
-								subcategoriesByCategory.get(category.id) ?? [];
-							const productCount =
-								categoryProductCounts.get(category.id) ?? 0;
-							const deleteCheck = canDeleteCategory({
-								subcategoryCount: childSubs.length,
-								productCount,
-							});
-							const isOpen = expandedIds.has(category.id);
-
-							return (
-								<div
-									key={category.id}
-									className="category-card"
-								>
-									<details
-										className="category-accordion-item"
-										open={isOpen}
-										onToggle={(event) => {
-											const target =
-												event.currentTarget as HTMLDetailsElement;
-											if (target.open !== isOpen) {
-												handleToggleItem(
-													category.id,
-													target.open,
-												);
-											}
-										}}
-									>
-										<summary className="category-accordion-item__summary">
-											<span
-												className="category-accordion-item__chevron"
-												aria-hidden="true"
-											>
-												<ChevronDown size={17} />
-											</span>
-
-											<span className="category-accordion-item__thumb">
-												{category.image ? (
-													// eslint-disable-next-line @next/next/no-img-element
-													<img
-														src={category.image}
-														alt=""
-														className="category-accordion-item__img"
-													/>
-												) : (
-													<Layers
-														size={17}
-														aria-hidden="true"
-													/>
-												)}
-											</span>
-
-											<span className="category-accordion-item__info">
-												<span className="category-accordion-item__name">
-													{category.name}
-												</span>
-												<span className="category-accordion-item__slug font-mono">
-													/{category.slug}
-												</span>
-											</span>
-
-											<span className="category-accordion-item__badges">
-												<StatusBadge
-													label={
-														category.isActive
-															? 'Active'
-															: 'Inactive'
-													}
-													tone={
-														category.isActive
-															? 'success'
-															: 'neutral'
-													}
-												/>
-												<span className="category-count-pill font-mono">
-													<FolderTree
-														size={12}
-														aria-hidden="true"
-													/>
-													{childSubs.length} sub
-												</span>
-												<span className="category-count-pill font-mono">
-													<Package
-														size={12}
-														aria-hidden="true"
-													/>
-													{productCount} prod
-												</span>
-											</span>
-										</summary>
-
-										<div className="category-accordion-item__panel">
-											<div className="category-panel-bar">
-												<p className="category-panel-bar__desc">
-													{category.description ||
-														'No description provided.'}
-												</p>
-												<div className="category-panel-bar__actions">
-													<button
-														type="button"
-														className="taxonomy-action-btn"
-														onClick={() =>
-															setDetailCategory(
-																category,
-															)
-														}
-														aria-label={`View ${category.name} details`}
-													>
-														<Eye
-															size={15}
-															aria-hidden="true"
-														/>
-														<span>View</span>
-													</button>
-
-													<PermissionGate
-														permission={
-															ADMIN_PERMISSIONS.CATEGORIES_MANAGE
-														}
-													>
-														<button
-															type="button"
-															className="taxonomy-action-btn"
-															onClick={() =>
-																setCategoryModal({
-																	open: true,
-																	mode: 'edit',
-																	category,
-																})
-															}
-															aria-label={`Edit ${category.name}`}
-														>
-															<Pencil
-																size={15}
-																aria-hidden="true"
-															/>
-															<span>Edit</span>
-														</button>
-
-														<button
-															type="button"
-															className="taxonomy-action-btn"
-															onClick={() =>
-																setSubcategoryModal({
-																	open: true,
-																	mode: 'create',
-																	subcategory:
-																		null,
-																	defaultCategoryId:
-																		category.id,
-																})
-															}
-															aria-label={`Add subcategory to ${category.name}`}
-														>
-															<Plus
-																size={15}
-																aria-hidden="true"
-															/>
-															<span>
-																Subcategory
-															</span>
-														</button>
-
-														<button
-															type="button"
-															className={`taxonomy-action-btn ${
-																deleteCheck.allowed
-																	? 'taxonomy-action-btn--danger'
-																	: 'taxonomy-action-btn--locked'
-															}`}
-															onClick={() =>
-																setDeleteTarget({
-																	kind: 'category',
-																	item: category,
-																})
-															}
-															aria-label={`Delete ${category.name}`}
-															title={
-																deleteCheck.allowed
-																	? 'Delete category'
-																	: deleteCheck.reasons.join(
-																			' ',
-																		)
-															}
-														>
-															{deleteCheck.allowed ? (
-																<Trash2
-																	size={15}
-																	aria-hidden="true"
-																/>
-															) : (
-																<Lock
-																	size={15}
-																	aria-hidden="true"
-																/>
-															)}
-															<span>Delete</span>
-														</button>
-													</PermissionGate>
-												</div>
-											</div>
-
-											<div className="subcategories-block">
-												<p className="subcategories-block__title">
-													Subcategories (
-													{childSubs.length})
-												</p>
-												{childSubs.length === 0 ? (
-													<p className="subcategories-block__empty">
-														No subcategories
-														assigned to{' '}
-														{category.name} yet.
-													</p>
-												) : (
-													<ul className="subcategories-list">
-														{childSubs.map(
-															(sub) => {
-																const subProducts =
-																	subcategoryProductCounts.get(
-																		sub.id,
-																	) ?? 0;
-																const subCheck =
-																	canDeleteSubcategory(
-																		{
-																			productCount:
-																				subProducts,
-																		},
-																	);
-																return (
-																	<li
-																		key={
-																			sub.id
-																		}
-																		className="subcategory-row"
-																	>
-																		<div className="subcategory-row__info">
-																			<span className="subcategory-row__name">
-																				{
-																					sub.name
-																				}
-																			</span>
-																			<span className="subcategory-row__slug font-mono">
-																				/
-																				{
-																					sub.slug
-																				}
-																			</span>
-																		</div>
-
-																		<div className="subcategory-row__meta">
-																			<StatusBadge
-																				label={
-																					sub.isActive
-																						? 'Active'
-																						: 'Inactive'
-																				}
-																				tone={
-																					sub.isActive
-																						? 'info'
-																						: 'neutral'
-																				}
-																				dot={
-																					false
-																				}
-																			/>
-																			<span className="category-count-pill font-mono">
-																				{
-																					subProducts
-																				}{' '}
-																				prod
-																			</span>
-
-																			<PermissionGate
-																				permission={
-																					ADMIN_PERMISSIONS.CATEGORIES_MANAGE
-																				}
-																			>
-																				<button
-																					type="button"
-																					className="subcategory-row__btn"
-																					onClick={() =>
-																						setSubcategoryModal(
-																							{
-																								open: true,
-																								mode: 'edit',
-																								subcategory:
-																									sub,
-																							},
-																						)
-																					}
-																					aria-label={`Edit subcategory ${sub.name}`}
-																				>
-																					<Pencil
-																						size={
-																							14
-																						}
-																						aria-hidden="true"
-																					/>
-																				</button>
-																				<button
-																					type="button"
-																					className={`subcategory-row__btn ${
-																						subCheck.allowed
-																							? 'subcategory-row__btn--danger'
-																							: 'subcategory-row__btn--locked'
-																					}`}
-																					onClick={() =>
-																						setDeleteTarget(
-																							{
-																								kind: 'subcategory',
-																								item: sub,
-																							},
-																						)
-																					}
-																					aria-label={`Delete subcategory ${sub.name}`}
-																					title={
-																						subCheck.allowed
-																							? 'Delete subcategory'
-																							: subCheck.reasons.join(
-																									' ',
-																								)
-																					}
-																				>
-																					{subCheck.allowed ? (
-																						<Trash2
-																							size={
-																								14
-																							}
-																							aria-hidden="true"
-																						/>
-																					) : (
-																						<Lock
-																							size={
-																								14
-																							}
-																							aria-hidden="true"
-																						/>
-																					)}
-																				</button>
-																			</PermissionGate>
-																		</div>
-																	</li>
-																);
-															},
-														)}
-													</ul>
-												)}
-											</div>
-										</div>
-									</details>
-								</div>
-							);
-						})}
+						{visibleCategories.map((category) => (
+							<CategoryAccordionCard
+								key={category.id}
+								category={category}
+								childSubs={
+									subcategoriesByCategory.get(category.id) ??
+									[]
+								}
+								productCount={
+									categoryProductCounts.get(category.id) ?? 0
+								}
+								subcategoryProductCounts={
+									subcategoryProductCounts
+								}
+								isOpen={expandedIds.has(category.id)}
+								onToggle={handleToggleItem}
+								onViewDetail={setDetailCategory}
+								onEditCategory={(target) =>
+									setCategoryModal({
+										open: true,
+										mode: 'edit',
+										category: target,
+									})
+								}
+								onAddSubcategory={(categoryId) =>
+									setSubcategoryModal({
+										open: true,
+										mode: 'create',
+										subcategory: null,
+										defaultCategoryId: categoryId,
+									})
+								}
+								onDeleteCategory={(target) =>
+									setDeleteTarget({
+										kind: 'category',
+										item: target,
+									})
+								}
+								onEditSubcategory={(target) =>
+									setSubcategoryModal({
+										open: true,
+										mode: 'edit',
+										subcategory: target,
+									})
+								}
+								onDeleteSubcategory={(target) =>
+									setDeleteTarget({
+										kind: 'subcategory',
+										item: target,
+									})
+								}
+							/>
+						))}
 					</div>
-				)}
+				</AsyncContentState>
 			</section>
 
 			<CategoryFormModal
@@ -907,25 +874,7 @@ export function CategoriesManager() {
 
 			<ConfirmDialog
 				open={Boolean(deleteTarget)}
-				title={
-					!deleteValidation.allowed
-						? `Cannot delete ${deleteTarget?.kind ?? 'item'}`
-						: deleteTarget?.kind === 'category'
-							? 'Delete category?'
-							: 'Delete subcategory?'
-				}
-				description={
-					!deleteValidation.allowed
-						? `"${deleteTarget?.item.name ?? ''}" cannot be deleted while dependent records exist.`
-						: `Are you sure you want to permanently delete "${deleteTarget?.item.name ?? ''}"?`
-				}
-				confirmLabel={
-					!deleteValidation.allowed
-						? 'Understood'
-						: deleteTarget?.kind === 'category'
-							? 'Delete Category'
-							: 'Delete Subcategory'
-				}
+				{...getDeleteDialogCopy(deleteTarget, deleteValidation.allowed)}
 				cancelLabel="Cancel"
 				variant={deleteValidation.allowed ? 'danger' : 'primary'}
 				loading={

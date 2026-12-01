@@ -50,9 +50,8 @@ export function RouteGuard({
 
 	if (status === 'idle' || status === 'loading') {
 		return (
-			<div
+			<output
 				className="admin-shell-loading"
-				role="status"
 				aria-label="Verifying administrator session"
 			>
 				<span
@@ -62,7 +61,7 @@ export function RouteGuard({
 				<p className="admin-shell-loading__text">
 					Verifying Armoniq Admin session...
 				</p>
-			</div>
+			</output>
 		);
 	}
 

@@ -17,6 +17,20 @@ export interface AuthState {
 	clearSession: () => void;
 }
 
+function resolveSessionExpiresAt(
+	isAdmin: boolean,
+	accessTokenExpiresIn: number | undefined,
+	currentExpiresAt: number | null,
+): number | null {
+	if (!isAdmin) {
+		return null;
+	}
+	if (typeof accessTokenExpiresIn === 'number') {
+		return Date.now() + accessTokenExpiresIn * 1000;
+	}
+	return currentExpiresAt;
+}
+
 export const useAuthStore = create<AuthState>((set) => ({
 	user: null,
 	status: 'idle',
@@ -32,11 +46,11 @@ export const useAuthStore = create<AuthState>((set) => ({
 				status: isAdmin ? 'authenticated' : 'forbidden',
 				error: null,
 				sessionExpired: false,
-				sessionExpiresAt: !isAdmin
-					? null
-					: typeof accessTokenExpiresIn === 'number'
-						? Date.now() + accessTokenExpiresIn * 1000
-						: state.sessionExpiresAt,
+				sessionExpiresAt: resolveSessionExpiresAt(
+					isAdmin,
+					accessTokenExpiresIn,
+					state.sessionExpiresAt,
+				),
 			};
 		}),
 

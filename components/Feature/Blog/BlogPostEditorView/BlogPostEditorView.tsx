@@ -56,6 +56,40 @@ export function BlogPostEditorView({ mode, postId }: BlogPostEditorViewProps) {
 		router.push(APP_ROUTES.BLOG);
 	};
 
+	const renderEditorContent = () => {
+		if (mode === 'edit' && postQuery.isLoading) {
+			return (
+				<div className="blog-editor-surface">
+					<WidgetSkeleton
+						variant="list"
+						label="Loading blog post editor"
+					/>
+				</div>
+			);
+		}
+		if (mode === 'edit' && (postQuery.isError || !postQuery.data)) {
+			return (
+				<div className="blog-editor-surface">
+					<WidgetError
+						title="Unable to load blog post"
+						message="The requested article could not be found or retrieved from the Armoniq API."
+						onRetry={() => void postQuery.refetch()}
+					/>
+				</div>
+			);
+		}
+		return (
+			<BlogPostForm
+				mode={mode}
+				initialPost={mode === 'edit' ? postQuery.data : undefined}
+				isSubmitting={
+					createMutation.isPending || updateMutation.isPending
+				}
+				onSubmit={handleSubmit}
+			/>
+		);
+	};
+
 	return (
 		<div className="blog-editor-page">
 			<div className="blog-editor-page__top">
@@ -78,31 +112,7 @@ export function BlogPostEditorView({ mode, postId }: BlogPostEditorViewProps) {
 				)}
 			</div>
 
-			{mode === 'edit' && postQuery.isLoading ? (
-				<div className="blog-editor-surface">
-					<WidgetSkeleton
-						variant="list"
-						label="Loading blog post editor"
-					/>
-				</div>
-			) : mode === 'edit' && (postQuery.isError || !postQuery.data) ? (
-				<div className="blog-editor-surface">
-					<WidgetError
-						title="Unable to load blog post"
-						message="The requested article could not be found or retrieved from the Armoniq API."
-						onRetry={() => void postQuery.refetch()}
-					/>
-				</div>
-			) : (
-				<BlogPostForm
-					mode={mode}
-					initialPost={mode === 'edit' ? postQuery.data : undefined}
-					isSubmitting={
-						createMutation.isPending || updateMutation.isPending
-					}
-					onSubmit={handleSubmit}
-				/>
-			)}
+			{renderEditorContent()}
 
 			<ConfirmDialog
 				open={confirmDeleteOpen}

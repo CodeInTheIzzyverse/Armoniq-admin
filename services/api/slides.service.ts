@@ -8,9 +8,11 @@ import type {
 } from '@/types/marketing.types';
 import { httpClient } from './http-client';
 
+const DEFAULT_SLIDE_PARAMS: SlidesQueryParams = { page: 1, limit: 100 };
+
 export const slidesService = {
 	async list(
-		params: SlidesQueryParams = { page: 1, limit: 100 },
+		params: SlidesQueryParams = DEFAULT_SLIDE_PARAMS,
 	): Promise<PaginatedResponse<SlideRecord>> {
 		const { data } = await httpClient.get<PaginatedResponse<SlideRecord>>(
 			API_ENDPOINTS.SLIDES,

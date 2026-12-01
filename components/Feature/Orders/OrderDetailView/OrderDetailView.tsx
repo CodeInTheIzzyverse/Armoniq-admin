@@ -185,9 +185,8 @@ export function OrderDetailView({ orderId }: OrderDetailViewProps) {
 			</header>
 
 			{order.status === 'CANCELLED' ? (
-				<div
+				<output
 					className="order-detail__cancelled-banner"
-					role="status"
 					aria-label="Order cancelled notice"
 				>
 					<XCircle size={20} aria-hidden="true" />
@@ -198,7 +197,7 @@ export function OrderDetailView({ orderId }: OrderDetailViewProps) {
 								'Cancelled by administrator. Product stock was restored.'}
 						</p>
 					</div>
-				</div>
+				</output>
 			) : (
 				<section
 					className="order-stepper"
@@ -208,11 +207,13 @@ export function OrderDetailView({ orderId }: OrderDetailViewProps) {
 						{ORDER_PIPELINE_STEPS.map((step, index) => {
 							const isCompleted = index < currentStepIndex;
 							const isCurrent = index === currentStepIndex;
-							const stepState = isCompleted
-								? 'completed'
-								: isCurrent
-									? 'current'
-									: 'upcoming';
+							let stepState: 'completed' | 'current' | 'upcoming' =
+								'upcoming';
+							if (isCompleted) {
+								stepState = 'completed';
+							} else if (isCurrent) {
+								stepState = 'current';
+							}
 
 							return (
 								<li

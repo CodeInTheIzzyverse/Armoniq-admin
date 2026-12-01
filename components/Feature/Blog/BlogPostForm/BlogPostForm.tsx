@@ -34,6 +34,7 @@ import {
 	estimateReadingTimeMinutes,
 	parseMarkdownBlocks,
 	slugifyBlogTitle,
+	type MarkdownPreviewBlock,
 } from '@/lib/blog-utils';
 import { formatShortDate } from '@/lib/formatters';
 import {
@@ -57,6 +58,55 @@ export interface BlogPostFormProps {
 	initialPost?: BlogPostRecord;
 	isSubmitting: boolean;
 	onSubmit: (payload: CreateBlogPostPayload) => Promise<void>;
+}
+
+function getCoverUploadLabel(isUploading: boolean, hasCover: boolean): string {
+	if (isUploading) {
+		return 'Uploading...';
+	}
+	return hasCover ? 'Replace Image' : 'Upload Cover';
+}
+
+function renderMarkdownPreviewBlocks(
+	blocks: readonly MarkdownPreviewBlock[],
+) {
+	const seenCounts = new Map<string, number>();
+	const nextKey = (prefix: string, seed: string): string => {
+		const base = `${prefix}:${seed}`;
+		const count = (seenCounts.get(base) ?? 0) + 1;
+		seenCounts.set(base, count);
+		return `${base}#${count}`;
+	};
+
+	return blocks.map((block) => {
+		if (block.type === 'h1') {
+			return <h2 key={nextKey('h1', block.text)}>{block.text}</h2>;
+		}
+		if (block.type === 'h2') {
+			return <h3 key={nextKey('h2', block.text)}>{block.text}</h3>;
+		}
+		if (block.type === 'h3') {
+			return <h4 key={nextKey('h3', block.text)}>{block.text}</h4>;
+		}
+		if (block.type === 'quote') {
+			return (
+				<blockquote key={nextKey('quote', block.text)}>
+					{block.text}
+				</blockquote>
+			);
+		}
+		if (block.type === 'list') {
+			const listKey = nextKey('list', block.items.join('|'));
+			return (
+				<ul key={listKey}>
+					{block.items.map((item) => (
+						<li key={nextKey(listKey, item)}>{item}</li>
+					))}
+				</ul>
+			);
+		}
+		return <p key={nextKey('p', block.text)}>{block.text}</p>;
+	});
 }
 
 export function BlogPostForm({
@@ -340,34 +390,7 @@ export function BlogPostForm({
 							article here.
 						</p>
 					) : (
-						previewBlocks.map((block, index) => {
-							if (block.type === 'h1') {
-								return <h2 key={index}>{block.text}</h2>;
-							}
-							if (block.type === 'h2') {
-								return <h3 key={index}>{block.text}</h3>;
-							}
-							if (block.type === 'h3') {
-								return <h4 key={index}>{block.text}</h4>;
-							}
-							if (block.type === 'quote') {
-								return (
-									<blockquote key={index}>
-										{block.text}
-									</blockquote>
-								);
-							}
-							if (block.type === 'list') {
-								return (
-									<ul key={index}>
-										{block.items.map((item, idx) => (
-											<li key={idx}>{item}</li>
-										))}
-									</ul>
-								);
-							}
-							return <p key={index}>{block.text}</p>;
-						})
+						renderMarkdownPreviewBlocks(previewBlocks)
 					)}
 				</article>
 			),
@@ -705,11 +728,10 @@ export function BlogPostForm({
 							<label className="blog-cover-upload">
 								<Upload size={14} aria-hidden="true" />
 								<span>
-									{isUploadingCover
-										? 'Uploading...'
-										: watchedCoverImage
-											? 'Replace Image'
-											: 'Upload Cover'}
+									{getCoverUploadLabel(
+										isUploadingCover,
+										Boolean(watchedCoverImage),
+									)}
 								</span>
 								<input
 									type="file"

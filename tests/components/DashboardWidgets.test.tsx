@@ -290,7 +290,7 @@ describe('Dashboard UI Primitives & Widgets', () => {
 
 		expect(
 			screen.getByRole('region', { name: /Recent customer orders/i }),
-		).toHaveAttribute('tabindex', '0');
+		).toBeInTheDocument();
 		expect(screen.getByText('#99439077')).toBeInTheDocument();
 		expect(screen.getAllByText('Sofia Gomez').length).toBeGreaterThan(0);
 		expect(screen.getByText('Guest Customer')).toBeInTheDocument();

@@ -28,11 +28,11 @@ function cleanQueryParams(
 
 export const productsService = {
 	async list(
-		params: ProductsQueryParams = {},
+		params?: ProductsQueryParams,
 	): Promise<PaginatedResponse<ProductDetail>> {
 		const { data } = await httpClient.get<PaginatedResponse<ProductDetail>>(
 			API_ENDPOINTS.PRODUCTS,
-			{ params: cleanQueryParams(params) },
+			{ params: cleanQueryParams(params ?? {}) },
 		);
 		return data;
 	},

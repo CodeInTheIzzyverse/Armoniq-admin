@@ -27,7 +27,7 @@ const optionalEmailSchema = z
 	.string()
 	.trim()
 	.refine(
-		(val) => !val || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val),
+		(val) => !val || z.email().safeParse(val).success,
 		{ message: 'Enter a valid contact email address.' },
 	)
 	.optional()

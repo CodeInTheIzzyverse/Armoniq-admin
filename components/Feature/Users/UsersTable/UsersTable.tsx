@@ -38,6 +38,17 @@ export interface UsersTableProps {
 	onRequestToggleStatus: (user: AdminUserRecord) => void;
 }
 
+function getStatusActionTitle(
+	isSelf: boolean,
+	isActive: boolean,
+	fullName: string,
+): string {
+	if (isSelf) {
+		return 'You cannot change your own account status';
+	}
+	return isActive ? `Deactivate ${fullName}` : `Reactivate ${fullName}`;
+}
+
 function SortableHeader({
 	column,
 	label,
@@ -52,11 +63,21 @@ function SortableHeader({
 	onSort: (column: UserSortBy) => void;
 }) {
 	const isActive = activeSortBy === column;
-	const ariaSort = isActive
-		? sortOrder === 'asc'
-			? 'ascending'
-			: 'descending'
-		: undefined;
+	let ariaSort: 'ascending' | 'descending' | undefined;
+	if (isActive) {
+		ariaSort = sortOrder === 'asc' ? 'ascending' : 'descending';
+	}
+
+	let sortIcon = <ArrowUpDown size={14} />;
+	if (isActive) {
+		sortIcon =
+			sortOrder === 'asc' ? (
+				<ArrowUp size={14} />
+			) : (
+				<ArrowDown size={14} />
+			);
+	}
+
 	const ariaDescriptionAttr = {
 		'aria-description': 'Sortable',
 	} as Record<string, string>;
@@ -71,15 +92,7 @@ function SortableHeader({
 			>
 				<span>{label}</span>
 				<span className="users-table__sort-icon" aria-hidden="true">
-					{isActive ? (
-						sortOrder === 'asc' ? (
-							<ArrowUp size={14} />
-						) : (
-							<ArrowDown size={14} />
-						)
-					) : (
-						<ArrowUpDown size={14} />
-					)}
+					{sortIcon}
 				</span>
 			</button>
 		</th>
@@ -98,12 +111,11 @@ export function UsersTable({
 }: UsersTableProps) {
 	return (
 		<div className="users-table-block">
-			<div className="users-table-status" role="status">
+			<output className="users-table-status">
 				{sortAnnouncement}
-			</div>
+			</output>
 
 			<div
-				tabIndex={0}
 				role="region"
 				aria-labelledby="users-table-caption"
 				className="users-table-wrapper"
@@ -280,13 +292,11 @@ export function UsersTable({
 														updatingUserId ===
 															user.id
 													}
-													title={
-														isSelf
-															? 'You cannot change your own account status'
-															: user.isActive
-																? `Deactivate ${fullName}`
-																: `Reactivate ${fullName}`
-													}
+													title={getStatusActionTitle(
+														isSelf,
+														user.isActive,
+														fullName,
+													)}
 													aria-label={
 														user.isActive
 															? `Deactivate ${fullName}`

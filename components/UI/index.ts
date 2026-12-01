@@ -50,7 +50,9 @@ export {
 	type ValidatedFormProps,
 } from './ValidatedForm/ValidatedForm';
 export {
+	AsyncContentState,
 	WidgetEmpty,
 	WidgetError,
 	WidgetSkeleton,
+	type AsyncContentStateProps,
 } from './WidgetState/WidgetState';

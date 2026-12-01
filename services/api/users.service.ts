@@ -21,14 +21,15 @@ function isEndpointUnavailable(error: unknown): boolean {
 
 export const usersService = {
 	async list(
-		params: UsersQueryParams = {},
+		params?: UsersQueryParams,
 	): Promise<PaginatedResponse<AdminUserRecord>> {
+		const source = params ?? {};
 		const cleaned: Record<string, number> = {};
-		if (params.page !== undefined) {
-			cleaned.page = params.page;
+		if (source.page !== undefined) {
+			cleaned.page = source.page;
 		}
-		if (params.limit !== undefined) {
-			cleaned.limit = params.limit;
+		if (source.limit !== undefined) {
+			cleaned.limit = source.limit;
 		}
 		const response = await httpClient.get<
 			PaginatedResponse<AdminUserRecord>
@@ -103,27 +104,28 @@ export const usersService = {
 	},
 
 	async listLoginAttempts(
-		params: LoginAttemptsQueryParams = {},
+		params?: LoginAttemptsQueryParams,
 	): Promise<LoginAttemptsResult> {
-		const endpoint = params.userId
-			? `${API_ENDPOINTS.USERS.BASE}/${encodeURIComponent(params.userId)}/login-attempts`
+		const source = params ?? {};
+		const endpoint = source.userId
+			? `${API_ENDPOINTS.USERS.BASE}/${encodeURIComponent(source.userId)}/login-attempts`
 			: `${API_ENDPOINTS.USERS.BASE}/login-attempts`;
 
 		const cleaned: Record<string, string | number | boolean> = {};
-		if (params.email?.trim()) {
-			cleaned.email = params.email.trim();
+		if (source.email?.trim()) {
+			cleaned.email = source.email.trim();
 		}
-		if (params.success !== undefined) {
-			cleaned.success = params.success;
+		if (source.success !== undefined) {
+			cleaned.success = source.success;
 		}
-		if (params.reason) {
-			cleaned.reason = params.reason;
+		if (source.reason) {
+			cleaned.reason = source.reason;
 		}
-		if (params.page !== undefined) {
-			cleaned.page = params.page;
+		if (source.page !== undefined) {
+			cleaned.page = source.page;
 		}
-		if (params.limit !== undefined) {
-			cleaned.limit = params.limit;
+		if (source.limit !== undefined) {
+			cleaned.limit = source.limit;
 		}
 
 		try {

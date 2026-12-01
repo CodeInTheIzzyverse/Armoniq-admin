@@ -68,6 +68,350 @@ type PendingAction =
 	| { type: 'status'; nextActive: boolean }
 	| null;
 
+function getConfirmActionCopy(
+	pendingAction: PendingAction,
+	fullName: string,
+	email: string,
+): { title: string; description: string } {
+	if (pendingAction?.type === 'role') {
+		if (pendingAction.nextRole === 'ADMIN') {
+			return {
+				title: 'Promote user to Administrator?',
+				description: `Granting Administrator privileges to ${fullName} gives full access to products, orders, users, and store settings.`,
+			};
+		}
+		return {
+			title: 'Demote administrator to Customer?',
+			description: `Removing Administrator privileges from ${fullName} will revoke their access to the Armoniq Admin console.`,
+		};
+	}
+
+	return {
+		title: 'Deactivate user account?',
+		description: `Deactivating ${fullName} (${email}) will block sign-in until an administrator reactivates the account.`,
+	};
+}
+
+function UserAddressesSection({
+	addresses,
+	isLoading,
+}: {
+	addresses: ReturnType<typeof mergeUserAddresses>;
+	isLoading: boolean;
+}) {
+	const renderBody = () => {
+		if (isLoading) {
+			return (
+				<WidgetSkeleton
+					variant="list"
+					label="Loading customer addresses"
+				/>
+			);
+		}
+		if (addresses.length === 0) {
+			return (
+				<WidgetEmpty
+					title="No addresses on file"
+					description="Saved customer addresses and shipping snapshots from placed orders will appear here."
+					icon={<MapPin size={20} />}
+				/>
+			);
+		}
+		return (
+			<ul className="user-addresses">
+				{addresses.map((addr) => (
+					<li key={addr.id} className="user-addresses__card">
+						<div className="user-addresses__top">
+							<strong>{addr.name}</strong>
+							<div className="user-addresses__badges">
+								{addr.isDefault && (
+									<StatusBadge
+										label="Default"
+										tone="accent"
+										dot={false}
+									/>
+								)}
+								{addr.source === 'order' && (
+									<StatusBadge
+										label="From Order"
+										tone="neutral"
+										dot={false}
+									/>
+								)}
+							</div>
+						</div>
+						<address className="user-addresses__lines">
+							{formatShippingAddressLines(addr).map((line) => (
+								<span key={line}>{line}</span>
+							))}
+						</address>
+					</li>
+				))}
+			</ul>
+		);
+	};
+
+	return (
+		<section className="user-card" aria-labelledby="user-addresses-heading">
+			<div className="user-card__header">
+				<div className="user-card__title-row">
+					<MapPin size={17} aria-hidden="true" />
+					<h3 id="user-addresses-heading">Customer Addresses</h3>
+				</div>
+				<span className="user-card__count font-mono">
+					{addresses.length}
+				</span>
+			</div>
+			{renderBody()}
+		</section>
+	);
+}
+
+function UserAdminSidebar({
+	user,
+	isSelf,
+	nextRole,
+	roleDescription,
+	isUpdating,
+	onRequestRoleChange,
+	onRequestDeactivate,
+	onReactivate,
+}: {
+	user: NonNullable<ReturnType<typeof useUserDetail>['data']>;
+	isSelf: boolean;
+	nextRole: UserRole;
+	roleDescription: string;
+	isUpdating: boolean;
+	onRequestRoleChange: () => void;
+	onRequestDeactivate: () => void;
+	onReactivate: () => void;
+}) {
+	return (
+		<aside className="user-detail__sidebar">
+			<section
+				className="user-card"
+				aria-labelledby="user-management-heading"
+			>
+				<div className="user-card__header">
+					<div className="user-card__title-row">
+						<Shield size={17} aria-hidden="true" />
+						<h3 id="user-management-heading">
+							Account Administration
+						</h3>
+					</div>
+				</div>
+
+				{isSelf ? (
+					<output
+						className="user-self-guard"
+						aria-label="Current session account guard"
+					>
+						<Lock size={16} aria-hidden="true" />
+						<span>
+							This is your currently signed-in administrator
+							account. Self-deactivation and role demotion are
+							locked to prevent accidental lockout.
+						</span>
+					</output>
+				) : (
+					<PermissionGate
+						permission={ADMIN_PERMISSIONS.USERS_MANAGE}
+						fallback={
+							<p className="user-card__muted">
+								You have read-only access to user account
+								administration.
+							</p>
+						}
+					>
+						<div className="user-admin-actions">
+							<div className="user-admin-action">
+								<div className="user-admin-action__info">
+									<strong>Role Assignment</strong>
+									<p>{roleDescription}</p>
+								</div>
+								<Button
+									variant="secondary"
+									size="sm"
+									fullWidth
+									loading={isUpdating}
+									onClick={onRequestRoleChange}
+								>
+									<ShieldCheck
+										size={15}
+										aria-hidden="true"
+									/>
+									<span>
+										{nextRole === 'ADMIN'
+											? 'Promote to Administrator'
+											: 'Demote to Customer'}
+									</span>
+								</Button>
+							</div>
+
+							<div className="user-admin-action">
+								<div className="user-admin-action__info">
+									<strong>Account Access</strong>
+									<p>
+										{user.isActive
+											? 'This account can currently sign in and place orders.'
+											: 'This account is suspended and blocked from signing in.'}
+									</p>
+								</div>
+								<Button
+									variant={
+										user.isActive ? 'danger' : 'primary'
+									}
+									size="sm"
+									fullWidth
+									loading={isUpdating}
+									onClick={() => {
+										if (user.isActive) {
+											onRequestDeactivate();
+										} else {
+											onReactivate();
+										}
+									}}
+								>
+									{user.isActive ? (
+										<UserX size={15} aria-hidden="true" />
+									) : (
+										<UserCheck
+											size={15}
+											aria-hidden="true"
+										/>
+									)}
+									<span>
+										{user.isActive
+											? 'Deactivate Account'
+											: 'Reactivate Account'}
+									</span>
+								</Button>
+							</div>
+						</div>
+					</PermissionGate>
+				)}
+			</section>
+		</aside>
+	);
+}
+
+function UserOrdersPanel({
+	orders,
+	lifetimeSpend,
+	isLoading,
+	isError,
+	onRetry,
+}: {
+	orders: NonNullable<ReturnType<typeof useUserOrders>['data']>['data'];
+	lifetimeSpend: number;
+	isLoading: boolean;
+	isError: boolean;
+	onRetry: () => void;
+}) {
+	const renderList = () => {
+		if (isLoading) {
+			return (
+				<div className="user-detail__surface">
+					<WidgetSkeleton
+						variant="table"
+						label="Loading customer orders"
+					/>
+				</div>
+			);
+		}
+		if (isError) {
+			return (
+				<div className="user-detail__surface">
+					<WidgetError
+						title="Unable to load customer orders"
+						message="Could not retrieve order history for this user."
+						onRetry={onRetry}
+					/>
+				</div>
+			);
+		}
+		if (orders.length === 0) {
+			return (
+				<div className="user-detail__surface">
+					<WidgetEmpty
+						title="No orders placed yet"
+						description="This user has not completed any purchases on Armoniq yet."
+						icon={<ShoppingBag size={22} />}
+					/>
+				</div>
+			);
+		}
+		return (
+			<ul className="user-orders-list">
+				{orders.map((order) => {
+					const statusMeta = ORDER_STATUS_META[order.status];
+					const paymentMeta =
+						PAYMENT_STATUS_META[order.paymentStatus];
+					return (
+						<li key={order.id} className="user-orders-list__item">
+							<div className="user-orders-list__main">
+								<Link
+									href={`${APP_ROUTES.ORDERS}/${encodeURIComponent(order.id)}`}
+									className="user-orders-list__code font-mono"
+								>
+									<span>{formatOrderCode(order.id)}</span>
+									<ExternalLink
+										size={13}
+										aria-hidden="true"
+									/>
+								</Link>
+								<span className="user-orders-list__date">
+									<time dateTime={order.createdAt}>
+										{formatShortDate(order.createdAt)}
+									</time>{' '}
+									· {order.items.length}{' '}
+									{order.items.length === 1
+										? 'item'
+										: 'items'}
+								</span>
+							</div>
+
+							<div className="user-orders-list__badges">
+								<StatusBadge
+									label={statusMeta.label}
+									tone={statusMeta.tone}
+								/>
+								<StatusBadge
+									label={paymentMeta.label}
+									tone={paymentMeta.tone}
+									dot={false}
+								/>
+							</div>
+
+							<strong className="user-orders-list__total font-mono">
+								{formatCurrency(order.total)}
+							</strong>
+						</li>
+					);
+				})}
+			</ul>
+		);
+	};
+
+	return (
+		<div className="user-orders-panel">
+			<div className="user-orders-summary">
+				<div className="user-orders-summary__card">
+					<span>Total Orders</span>
+					<strong className="font-mono">{orders.length}</strong>
+				</div>
+				<div className="user-orders-summary__card">
+					<span>Lifetime Spend</span>
+					<strong className="font-mono">
+						{formatCurrency(lifetimeSpend)}
+					</strong>
+				</div>
+			</div>
+			{renderList()}
+		</div>
+	);
+}
+
 export function UserDetailView({ userId }: UserDetailViewProps) {
 	const currentAdminId = useAuthStore((state) => state.user?.id);
 	const [activeTab, setActiveTab] = useState<'profile' | 'orders' | 'security'>(
@@ -259,291 +603,42 @@ export function UserDetailView({ userId }: UserDetailViewProps) {
 					</dl>
 				</section>
 
-				<section
-					className="user-card"
-					aria-labelledby="user-addresses-heading"
-				>
-					<div className="user-card__header">
-						<div className="user-card__title-row">
-							<MapPin size={17} aria-hidden="true" />
-							<h3 id="user-addresses-heading">
-								Customer Addresses
-							</h3>
-						</div>
-						<span className="user-card__count font-mono">
-							{addresses.length}
-						</span>
-					</div>
-
-					{addressesQuery.isLoading && ordersQuery.isLoading ? (
-						<WidgetSkeleton
-							variant="list"
-							label="Loading customer addresses"
-						/>
-					) : addresses.length === 0 ? (
-						<WidgetEmpty
-							title="No addresses on file"
-							description="Saved customer addresses and shipping snapshots from placed orders will appear here."
-							icon={<MapPin size={20} />}
-						/>
-					) : (
-						<ul className="user-addresses">
-							{addresses.map((addr) => (
-								<li
-									key={addr.id}
-									className="user-addresses__card"
-								>
-									<div className="user-addresses__top">
-										<strong>{addr.name}</strong>
-										<div className="user-addresses__badges">
-											{addr.isDefault && (
-												<StatusBadge
-													label="Default"
-													tone="accent"
-													dot={false}
-												/>
-											)}
-											{addr.source === 'order' && (
-												<StatusBadge
-													label="From Order"
-													tone="neutral"
-													dot={false}
-												/>
-											)}
-										</div>
-									</div>
-									<address className="user-addresses__lines">
-										{formatShippingAddressLines(addr).map(
-											(line) => (
-												<span key={line}>{line}</span>
-											),
-										)}
-									</address>
-								</li>
-							))}
-						</ul>
-					)}
-				</section>
+				<UserAddressesSection
+					addresses={addresses}
+					isLoading={addressesQuery.isLoading && ordersQuery.isLoading}
+				/>
 			</div>
 
-			<aside className="user-detail__sidebar">
-				<section
-					className="user-card"
-					aria-labelledby="user-management-heading"
-				>
-					<div className="user-card__header">
-						<div className="user-card__title-row">
-							<Shield size={17} aria-hidden="true" />
-							<h3 id="user-management-heading">
-								Account Administration
-							</h3>
-						</div>
-					</div>
-
-					{isSelf ? (
-						<div
-							className="user-self-guard"
-							role="status"
-							aria-label="Current session account guard"
-						>
-							<Lock size={16} aria-hidden="true" />
-							<span>
-								This is your currently signed-in administrator
-								account. Self-deactivation and role demotion are
-								locked to prevent accidental lockout.
-							</span>
-						</div>
-					) : (
-						<PermissionGate
-							permission={ADMIN_PERMISSIONS.USERS_MANAGE}
-							fallback={
-								<p className="user-card__muted">
-									You have read-only access to user account
-									administration.
-								</p>
-							}
-						>
-							<div className="user-admin-actions">
-								<div className="user-admin-action">
-									<div className="user-admin-action__info">
-										<strong>Role Assignment</strong>
-										<p>{roleMeta.description}</p>
-									</div>
-									<Button
-										variant="secondary"
-										size="sm"
-										fullWidth
-										loading={updateUserMutation.isPending}
-										onClick={() =>
-											setPendingAction({
-												type: 'role',
-												nextRole,
-											})
-										}
-									>
-										<ShieldCheck
-											size={15}
-											aria-hidden="true"
-										/>
-										<span>
-											{nextRole === 'ADMIN'
-												? 'Promote to Administrator'
-												: 'Demote to Customer'}
-										</span>
-									</Button>
-								</div>
-
-								<div className="user-admin-action">
-									<div className="user-admin-action__info">
-										<strong>Account Access</strong>
-										<p>
-											{user.isActive
-												? 'This account can currently sign in and place orders.'
-												: 'This account is suspended and blocked from signing in.'}
-										</p>
-									</div>
-									<Button
-										variant={
-											user.isActive
-												? 'danger'
-												: 'primary'
-										}
-										size="sm"
-										fullWidth
-										loading={updateUserMutation.isPending}
-										onClick={() => {
-											if (user.isActive) {
-												setPendingAction({
-													type: 'status',
-													nextActive: false,
-												});
-											} else {
-												void updateUserMutation.mutateAsync(
-													{
-														id: user.id,
-														payload: {
-															isActive: true,
-														},
-													},
-												);
-											}
-										}}
-									>
-										{user.isActive ? (
-											<UserX
-												size={15}
-												aria-hidden="true"
-											/>
-										) : (
-											<UserCheck
-												size={15}
-												aria-hidden="true"
-											/>
-										)}
-										<span>
-											{user.isActive
-												? 'Deactivate Account'
-												: 'Reactivate Account'}
-										</span>
-									</Button>
-								</div>
-							</div>
-						</PermissionGate>
-					)}
-				</section>
-			</aside>
+			<UserAdminSidebar
+				user={user}
+				isSelf={isSelf}
+				nextRole={nextRole}
+				roleDescription={roleMeta.description}
+				isUpdating={updateUserMutation.isPending}
+				onRequestRoleChange={() =>
+					setPendingAction({ type: 'role', nextRole })
+				}
+				onRequestDeactivate={() =>
+					setPendingAction({ type: 'status', nextActive: false })
+				}
+				onReactivate={() =>
+					void updateUserMutation.mutateAsync({
+						id: user.id,
+						payload: { isActive: true },
+					})
+				}
+			/>
 		</div>
 	);
 
 	const ordersTabContent = (
-		<div className="user-orders-panel">
-			<div className="user-orders-summary">
-				<div className="user-orders-summary__card">
-					<span>Total Orders</span>
-					<strong className="font-mono">{orders.length}</strong>
-				</div>
-				<div className="user-orders-summary__card">
-					<span>Lifetime Spend</span>
-					<strong className="font-mono">
-						{formatCurrency(lifetimeSpend)}
-					</strong>
-				</div>
-			</div>
-
-			{ordersQuery.isLoading ? (
-				<div className="user-detail__surface">
-					<WidgetSkeleton
-						variant="table"
-						label="Loading customer orders"
-					/>
-				</div>
-			) : ordersQuery.isError ? (
-				<div className="user-detail__surface">
-					<WidgetError
-						title="Unable to load customer orders"
-						message="Could not retrieve order history for this user."
-						onRetry={() => void ordersQuery.refetch()}
-					/>
-				</div>
-			) : orders.length === 0 ? (
-				<div className="user-detail__surface">
-					<WidgetEmpty
-						title="No orders placed yet"
-						description="This user has not completed any purchases on Armoniq yet."
-						icon={<ShoppingBag size={22} />}
-					/>
-				</div>
-			) : (
-				<ul className="user-orders-list">
-					{orders.map((order) => {
-						const statusMeta = ORDER_STATUS_META[order.status];
-						const paymentMeta =
-							PAYMENT_STATUS_META[order.paymentStatus];
-						return (
-							<li key={order.id} className="user-orders-list__item">
-								<div className="user-orders-list__main">
-									<Link
-										href={`${APP_ROUTES.ORDERS}/${encodeURIComponent(order.id)}`}
-										className="user-orders-list__code font-mono"
-									>
-										<span>{formatOrderCode(order.id)}</span>
-										<ExternalLink
-											size={13}
-											aria-hidden="true"
-										/>
-									</Link>
-									<span className="user-orders-list__date">
-										<time dateTime={order.createdAt}>
-											{formatShortDate(order.createdAt)}
-										</time>{' '}
-										· {order.items.length}{' '}
-										{order.items.length === 1
-											? 'item'
-											: 'items'}
-									</span>
-								</div>
-
-								<div className="user-orders-list__badges">
-									<StatusBadge
-										label={statusMeta.label}
-										tone={statusMeta.tone}
-									/>
-									<StatusBadge
-										label={paymentMeta.label}
-										tone={paymentMeta.tone}
-										dot={false}
-									/>
-								</div>
-
-								<strong className="user-orders-list__total font-mono">
-									{formatCurrency(order.total)}
-								</strong>
-							</li>
-						);
-					})}
-				</ul>
-			)}
-		</div>
+		<UserOrdersPanel
+			orders={orders}
+			lifetimeSpend={lifetimeSpend}
+			isLoading={ordersQuery.isLoading}
+			isError={ordersQuery.isError}
+			onRetry={() => void ordersQuery.refetch()}
+		/>
 	);
 
 	const tabItems: TabItem[] = [
@@ -575,19 +670,8 @@ export function UserDetailView({ userId }: UserDetailViewProps) {
 		},
 	];
 
-	const confirmTitle =
-		pendingAction?.type === 'role'
-			? pendingAction.nextRole === 'ADMIN'
-				? 'Promote user to Administrator?'
-				: 'Demote administrator to Customer?'
-			: 'Deactivate user account?';
-
-	const confirmDescription =
-		pendingAction?.type === 'role'
-			? pendingAction.nextRole === 'ADMIN'
-				? `Granting Administrator privileges to ${fullName} gives full access to products, orders, users, and store settings.`
-				: `Removing Administrator privileges from ${fullName} will revoke their access to the Armoniq Admin console.`
-			: `Deactivating ${fullName} (${user.email}) will block sign-in until an administrator reactivates the account.`;
+	const { title: confirmTitle, description: confirmDescription } =
+		getConfirmActionCopy(pendingAction, fullName, user.email);
 
 	return (
 		<div className="user-detail">
