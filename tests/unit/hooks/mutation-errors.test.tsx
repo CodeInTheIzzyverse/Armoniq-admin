@@ -17,6 +17,10 @@ import {
 	useUpdateSubcategory,
 } from '@/hooks/useCategories';
 import {
+	useUpdateOrderStatus,
+	useUpdateOrderTracking,
+} from '@/hooks/useOrders';
+import {
 	useCreateProduct,
 	useDeleteProduct,
 	useToggleProductFeatured,
@@ -32,6 +36,7 @@ import { QUERY_KEYS } from '@/lib/query-keys';
 import { ApiClientError } from '@/services/api/api-error';
 import { bannersService } from '@/services/api/banners.service';
 import { categoriesService } from '@/services/api/categories.service';
+import { ordersService } from '@/services/api/orders.service';
 import { productsService } from '@/services/api/products.service';
 import { slidesService } from '@/services/api/slides.service';
 import { useUiStore } from '@/store/ui.store';
@@ -395,5 +400,56 @@ describe('Category and Product mutation error toast handlers', () => {
 			data: typeof existingSlides;
 		}>(QUERY_KEYS.slides.list());
 		expect(cachedSlides?.data[0]?.id).toBe('s1');
+	});
+
+	it('emits error toasts for order status and tracking mutation failures', async () => {
+		const apiErr = new ApiClientError({
+			message: 'Invalid order status transition',
+			statusCode: 400,
+		});
+		const genericErr = new Error('Tracking update offline');
+
+		vi.spyOn(ordersService, 'updateStatus')
+			.mockRejectedValueOnce(apiErr)
+			.mockRejectedValueOnce(genericErr);
+		vi.spyOn(ordersService, 'updateTracking')
+			.mockRejectedValueOnce(apiErr)
+			.mockRejectedValueOnce(genericErr);
+
+		const wrapper = createWrapper();
+		const { result: statusHook } = renderHook(() => useUpdateOrderStatus(), {
+			wrapper,
+		});
+		const { result: trackingHook } = renderHook(
+			() => useUpdateOrderTracking(),
+			{ wrapper },
+		);
+
+		await expect(
+			statusHook.current.mutateAsync({
+				id: 'ord-1',
+				payload: { status: 'DELIVERED' },
+			}),
+		).rejects.toThrow();
+		await expect(
+			statusHook.current.mutateAsync({
+				id: 'ord-1',
+				payload: { status: 'CONFIRMED' },
+			}),
+		).rejects.toThrow();
+		await expect(
+			trackingHook.current.mutateAsync({
+				id: 'ord-1',
+				payload: { trackingNumber: 'TRK-100' },
+			}),
+		).rejects.toThrow();
+		await expect(
+			trackingHook.current.mutateAsync({
+				id: 'ord-1',
+				payload: { trackingNumber: 'TRK-101' },
+			}),
+		).rejects.toThrow();
+
+		expect(useUiStore.getState().toasts.length).toBe(4);
 	});
 });

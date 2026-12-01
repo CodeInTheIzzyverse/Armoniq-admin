@@ -1,11 +1,5 @@
-import { ModulePlaceholder } from '@/components/UI/ModulePlaceholder/ModulePlaceholder';
+import { OrdersManager } from '@/components/Feature/Orders/OrdersManager/OrdersManager';
 
 export default function OrdersPage() {
-	return (
-		<ModulePlaceholder
-			title="Orders Management"
-			description="Review customer purchases, payment status, fulfillment workflow transitions, and tracking numbers."
-			milestone="UPCOMING MODULE"
-		/>
-	);
+	return <OrdersManager />;
 }

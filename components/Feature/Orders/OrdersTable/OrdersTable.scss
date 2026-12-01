@@ -1,0 +1,337 @@
+@use 'vars' as *;
+@use 'mixins' as *;
+
+@layer components {
+	.orders-table-block {
+		position: relative;
+	}
+
+	.orders-table-status {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.orders-table-wrapper {
+		overflow: auto;
+		max-inline-size: 100%;
+		max-block-size: min(44rem, 75vh);
+		container-type: inline-size;
+		border-radius: $radius-lg;
+		border: 1px solid var(--border-subtle);
+		background: var(--surface-card);
+		@include custom-scrollbar;
+		@include focus-ring(2px);
+	}
+
+	.orders-table {
+		inline-size: 100%;
+		min-inline-size: 62rem;
+		border-collapse: separate;
+		border-spacing: 0;
+		font-size: 0.85rem;
+		text-align: start;
+
+		--label-2: 'Customer';
+		--label-3: 'Items';
+		--label-4: 'Total';
+		--label-5: 'Order Status';
+		--label-6: 'Payment';
+		--label-7: 'Tracking';
+		--label-8: 'Date';
+		--label-9: 'Actions';
+
+		thead {
+			position: sticky;
+			inset-block-start: 0;
+			z-index: 2;
+			background: var(--surface-muted);
+		}
+
+		thead th {
+			padding: 0.78rem 0.9rem;
+			font-size: 0.72rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.06em;
+			color: var(--text-muted);
+			white-space: nowrap;
+			border-block-end: 1px solid var(--border-subtle);
+			background: var(--surface-muted);
+
+			&:has(> button) {
+				padding: 0;
+			}
+		}
+
+		thead th[aria-sort] .orders-table__sort-btn {
+			color: var(--color-accent);
+		}
+
+		thead th[aria-sort] .orders-table__sort-icon {
+			opacity: 1;
+		}
+
+		tbody tr {
+			transition: background-color $duration-fast $ease-standard;
+
+			&:hover {
+				background: var(--surface-canvas);
+
+				th {
+					background: var(--surface-canvas);
+				}
+			}
+		}
+
+		tbody th {
+			position: sticky;
+			inset-inline-start: 0;
+			z-index: 1;
+			background: var(--surface-card);
+			padding: 0.85rem 0.9rem;
+			border-block-end: 1px solid var(--border-subtle);
+			border-inline-end: 1px solid var(--border-subtle);
+			vertical-align: middle;
+			white-space: nowrap;
+			transition: background-color $duration-fast $ease-standard;
+		}
+
+		tbody td {
+			padding: 0.85rem 0.9rem;
+			border-block-end: 1px solid var(--border-subtle);
+			vertical-align: middle;
+			white-space: nowrap;
+		}
+
+		tbody tr:last-child th,
+		tbody tr:last-child td {
+			border-block-end: 0;
+		}
+	}
+
+	.orders-table__sort-btn {
+		inline-size: 100%;
+		min-block-size: 2.5rem;
+		padding: 0.78rem 0.9rem;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		font: inherit;
+		text-transform: inherit;
+		letter-spacing: inherit;
+		color: inherit;
+		text-align: start;
+		transition: color $duration-fast $ease-standard;
+		@include focus-ring(-2px);
+
+		&:hover {
+			color: var(--text-primary);
+		}
+	}
+
+	.orders-table__sort-icon {
+		display: inline-flex;
+		opacity: 0.55;
+		transition: opacity $duration-fast $ease-standard;
+	}
+
+	.orders-table__code-link {
+		font-weight: 700;
+		color: var(--color-accent);
+		text-decoration: none;
+		padding: 0.25rem 0.45rem;
+		border-radius: $radius-sm;
+		transition:
+			background-color $duration-fast $ease-standard,
+			color $duration-fast $ease-standard;
+		@include focus-ring(2px);
+
+		&:hover {
+			background: var(--color-accent-soft);
+			text-decoration: underline;
+		}
+	}
+
+	.orders-table__customer,
+	.orders-table__items,
+	.orders-table__total,
+	.orders-table__tracking {
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+	}
+
+	.orders-table__customer-name {
+		font-weight: 600;
+		color: var(--text-primary);
+	}
+
+	.orders-table__customer-email,
+	.orders-table__items-preview,
+	.orders-table__method,
+	.orders-table__tracking-carrier {
+		font-size: 0.75rem;
+		color: var(--text-muted);
+		max-inline-size: 13rem;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.orders-table__items-count,
+	.orders-table__tracking-code {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: var(--text-primary);
+	}
+
+	.orders-table__tracking-empty {
+		font-size: 0.78rem;
+		color: var(--text-muted);
+		font-style: italic;
+	}
+
+	.orders-table__date {
+		font-size: 0.82rem;
+		color: var(--text-secondary);
+	}
+
+	.orders-table__action-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		min-block-size: 2rem;
+		padding: 0.35rem 0.75rem;
+		border-radius: $radius-md;
+		border: 1px solid var(--border-subtle);
+		background: var(--surface-canvas);
+		color: var(--text-primary);
+		font-size: 0.78rem;
+		font-weight: 600;
+		text-decoration: none;
+		transition:
+			border-color $duration-fast $ease-standard,
+			background-color $duration-fast $ease-standard,
+			color $duration-fast $ease-standard;
+		@include focus-ring(2px);
+
+		&:hover {
+			border-color: var(--color-accent);
+			background: var(--color-accent-soft);
+			color: var(--color-accent);
+		}
+	}
+
+	@container (width < 680px) {
+		.orders-table-wrapper {
+			max-block-size: none;
+			border: 0;
+			background: transparent;
+		}
+
+		.orders-table {
+			min-inline-size: 0;
+			display: block;
+
+			thead {
+				display: none;
+			}
+
+			tbody,
+			tr,
+			th,
+			td {
+				display: block;
+			}
+
+			tbody {
+				display: flex;
+				flex-direction: column;
+				gap: $space-3;
+			}
+
+			tbody tr {
+				border-radius: $radius-lg;
+				border: 1px solid var(--border-subtle);
+				background: var(--surface-card);
+				overflow: hidden;
+			}
+
+			tbody th {
+				position: sticky;
+				inset-block-start: 0;
+				inset-inline-start: auto;
+				z-index: 2;
+				border-inline-end: 0;
+				background: var(--surface-muted);
+				padding: $space-3 $space-4;
+			}
+
+			tbody td {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: $space-3;
+				padding: $space-2 $space-4;
+				white-space: normal;
+				text-align: end;
+
+				&::before {
+					font-size: 0.72rem;
+					font-weight: 700;
+					text-transform: uppercase;
+					letter-spacing: 0.05em;
+					color: var(--text-muted);
+					text-align: start;
+					flex-shrink: 0;
+				}
+			}
+
+			tbody td:nth-child(2)::before {
+				content: var(--label-2) ': ';
+			}
+
+			tbody td:nth-child(3)::before {
+				content: var(--label-3) ': ';
+			}
+
+			tbody td:nth-child(4)::before {
+				content: var(--label-4) ': ';
+			}
+
+			tbody td:nth-child(5)::before {
+				content: var(--label-5) ': ';
+			}
+
+			tbody td:nth-child(6)::before {
+				content: var(--label-6) ': ';
+			}
+
+			tbody td:nth-child(7)::before {
+				content: var(--label-7) ': ';
+			}
+
+			tbody td:nth-child(8)::before {
+				content: var(--label-8) ': ';
+			}
+
+			tbody td:nth-child(9)::before {
+				content: var(--label-9) ': ';
+			}
+
+			.orders-table__customer,
+			.orders-table__items,
+			.orders-table__total,
+			.orders-table__tracking {
+				align-items: flex-end;
+			}
+		}
+	}
+}

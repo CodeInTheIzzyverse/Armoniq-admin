@@ -10,5 +10,6 @@ export { bannersService } from './banners.service';
 export { categoriesService } from './categories.service';
 export { dashboardService } from './dashboard.service';
 export { mediaService } from './media.service';
+export { ordersService } from './orders.service';
 export { productsService } from './products.service';
 export { slidesService } from './slides.service';
