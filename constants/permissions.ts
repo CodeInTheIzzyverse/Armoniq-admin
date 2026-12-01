@@ -32,6 +32,7 @@ export const ROUTE_PERMISSIONS: ReadonlyArray<{
 	{ prefix: '/categories', permission: ADMIN_PERMISSIONS.CATEGORIES_MANAGE },
 	{ prefix: '/orders', permission: ADMIN_PERMISSIONS.ORDERS_MANAGE },
 	{ prefix: '/users', permission: ADMIN_PERMISSIONS.USERS_MANAGE },
+	{ prefix: '/reviews', permission: ADMIN_PERMISSIONS.REVIEWS_MODERATE },
 	{ prefix: '/banners', permission: ADMIN_PERMISSIONS.BANNERS_MANAGE },
 	{ prefix: '/slides', permission: ADMIN_PERMISSIONS.SLIDES_MANAGE },
 	{ prefix: '/blog', permission: ADMIN_PERMISSIONS.BLOG_MANAGE },

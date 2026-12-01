@@ -1,11 +1,10 @@
-import { ModulePlaceholder } from '@/components/UI/ModulePlaceholder/ModulePlaceholder';
+import { BlogPostEditorView } from '@/components/Feature/Blog/BlogPostEditorView/BlogPostEditorView';
 
-export default function EditBlogPostPage() {
-	return (
-		<ModulePlaceholder
-			title="Edit Blog Post"
-			description="Edit article content, slug, tags, cover artwork, and publication status."
-			milestone="UPCOMING MODULE"
-		/>
-	);
+export default async function EditBlogPostPage({
+	params,
+}: {
+	params: Promise<{ id: string }>;
+}) {
+	const { id } = await params;
+	return <BlogPostEditorView mode="edit" postId={id} />;
 }

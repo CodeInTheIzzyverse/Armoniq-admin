@@ -6,6 +6,7 @@ export type NavIconKey =
 	| 'categories'
 	| 'orders'
 	| 'users'
+	| 'reviews'
 	| 'banners'
 	| 'slides'
 	| 'blog'

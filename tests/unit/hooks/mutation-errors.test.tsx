@@ -9,6 +9,11 @@ import {
 	useUpdateBanner,
 } from '@/hooks/useBanners';
 import {
+	useCreateBlogPost,
+	useDeleteBlogPost,
+	useUpdateBlogPost,
+} from '@/hooks/useBlogPosts';
+import {
 	useCreateCategory,
 	useCreateSubcategory,
 	useDeleteCategory,
@@ -32,13 +37,16 @@ import {
 	useReorderSlides,
 	useUpdateSlide,
 } from '@/hooks/useSlides';
+import { useDeleteReview, useModerateReview } from '@/hooks/useReviews';
 import { useUpdateUser } from '@/hooks/useUsers';
 import { QUERY_KEYS } from '@/lib/query-keys';
 import { ApiClientError } from '@/services/api/api-error';
 import { bannersService } from '@/services/api/banners.service';
+import { blogService } from '@/services/api/blog.service';
 import { categoriesService } from '@/services/api/categories.service';
 import { ordersService } from '@/services/api/orders.service';
 import { productsService } from '@/services/api/products.service';
+import { reviewsService } from '@/services/api/reviews.service';
 import { slidesService } from '@/services/api/slides.service';
 import { usersService } from '@/services/api/users.service';
 import { useUiStore } from '@/store/ui.store';
@@ -479,5 +487,60 @@ describe('Category and Product mutation error toast handlers', () => {
 		).rejects.toThrow();
 
 		expect(useUiStore.getState().toasts.length).toBe(2);
+	});
+
+	it('emits error toasts for review and blog mutation failures', async () => {
+		const apiErr = new ApiClientError({
+			message: 'Slug conflict',
+			statusCode: 409,
+		});
+		const genericErr = new Error('Offline');
+
+		vi.spyOn(reviewsService, 'moderate').mockRejectedValueOnce(apiErr);
+		vi.spyOn(reviewsService, 'remove').mockRejectedValueOnce(genericErr);
+		vi.spyOn(blogService, 'create').mockRejectedValueOnce(apiErr);
+		vi.spyOn(blogService, 'update').mockRejectedValueOnce(genericErr);
+		vi.spyOn(blogService, 'remove').mockRejectedValueOnce(apiErr);
+
+		const wrapper = createWrapper();
+		const { result: modRev } = renderHook(() => useModerateReview(), {
+			wrapper,
+		});
+		const { result: delRev } = renderHook(() => useDeleteReview(), {
+			wrapper,
+		});
+		const { result: cBlog } = renderHook(() => useCreateBlogPost(), {
+			wrapper,
+		});
+		const { result: uBlog } = renderHook(() => useUpdateBlogPost(), {
+			wrapper,
+		});
+		const { result: dBlog } = renderHook(() => useDeleteBlogPost(), {
+			wrapper,
+		});
+
+		await expect(
+			modRev.current.mutateAsync({ id: 'r1', isApproved: false }),
+		).rejects.toThrow();
+		await expect(
+			delRev.current.mutateAsync({ id: 'r1' }),
+		).rejects.toThrow();
+		await expect(
+			cBlog.current.mutateAsync({
+				title: 'Dup',
+				content: 'Long enough body text for create.',
+			}),
+		).rejects.toThrow();
+		await expect(
+			uBlog.current.mutateAsync({
+				id: 'b1',
+				payload: { status: 'PUBLISHED' },
+			}),
+		).rejects.toThrow();
+		await expect(
+			dBlog.current.mutateAsync({ id: 'b1' }),
+		).rejects.toThrow();
+
+		expect(useUiStore.getState().toasts.length).toBeGreaterThanOrEqual(4);
 	});
 });

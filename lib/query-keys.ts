@@ -53,6 +53,11 @@ export const QUERY_KEYS = {
 		list: (params?: Record<string, unknown>) =>
 			[...QUERY_KEYS.slides.all, 'list', params ?? {}] as const,
 	},
+	reviews: {
+		all: ['reviews'] as const,
+		list: (params?: Record<string, unknown>) =>
+			[...QUERY_KEYS.reviews.all, 'list', params ?? {}] as const,
+	},
 	blog: {
 		all: ['blog'] as const,
 		list: (params?: Record<string, unknown>) =>

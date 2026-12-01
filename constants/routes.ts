@@ -11,6 +11,7 @@ export const APP_ROUTES = {
 	CATEGORIES: '/categories',
 	ORDERS: '/orders',
 	USERS: '/users',
+	REVIEWS: '/reviews',
 	BANNERS: '/banners',
 	SLIDES: '/slides',
 	BLOG: '/blog',
@@ -47,7 +48,9 @@ export const API_ENDPOINTS = {
 	},
 	BANNERS: '/banners',
 	SLIDES: '/slides',
+	REVIEWS: '/reviews',
 	BLOG: '/blog',
+	BLOG_ADMIN: '/blog/admin',
 	SETTINGS: '/store-settings',
 } as const;
 
@@ -101,6 +104,14 @@ export const ADMIN_NAV_GROUPS: readonly NavGroup[] = [
 				icon: 'users',
 				requiredPermission: ADMIN_PERMISSIONS.USERS_MANAGE,
 				description: 'Customers, roles, and account management',
+			},
+			{
+				id: 'reviews',
+				label: 'Reviews',
+				href: APP_ROUTES.REVIEWS,
+				icon: 'reviews',
+				requiredPermission: ADMIN_PERMISSIONS.REVIEWS_MODERATE,
+				description: 'Product ratings, customer feedback, and moderation',
 			},
 		],
 	},

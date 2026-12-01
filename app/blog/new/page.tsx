@@ -1,11 +1,5 @@
-import { ModulePlaceholder } from '@/components/UI/ModulePlaceholder/ModulePlaceholder';
+import { BlogPostEditorView } from '@/components/Feature/Blog/BlogPostEditorView/BlogPostEditorView';
 
 export default function NewBlogPostPage() {
-	return (
-		<ModulePlaceholder
-			title="New Blog Post"
-			description="Compose and publish a new editorial article for the Armoniq music community."
-			milestone="UPCOMING MODULE"
-		/>
-	);
+	return <BlogPostEditorView mode="create" />;
 }

@@ -4,6 +4,7 @@ import {
 	GalleryHorizontalEnd,
 	Image as ImageIcon,
 	LayoutDashboard,
+	MessageSquareQuote,
 	Package,
 	Settings,
 	ShoppingBag,
@@ -28,6 +29,8 @@ export function NavIcon({ name, size = 18 }: NavIconProps) {
 			return <ShoppingBag size={size} aria-hidden="true" />;
 		case 'users':
 			return <Users size={size} aria-hidden="true" />;
+		case 'reviews':
+			return <MessageSquareQuote size={size} aria-hidden="true" />;
 		case 'banners':
 			return <ImageIcon size={size} aria-hidden="true" />;
 		case 'slides':
