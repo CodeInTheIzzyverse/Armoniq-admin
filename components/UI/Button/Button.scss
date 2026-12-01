@@ -53,40 +53,44 @@
 	}
 
 	.ui-button--primary {
+		background-color: var(--brand-indigo-600);
 		background-image: var(--gradient-brand);
 		color: #ffffff;
+		border: 1px solid rgba(255, 255, 255, 0.14);
 		box-shadow: var(--shadow-glow);
 
 		&:hover:not(:disabled) {
-			filter: brightness(1.06);
-			box-shadow: 0 14px 34px -8px rgba(79, 70, 229, 0.58);
+			filter: brightness(1.08);
+			box-shadow: 0 14px 34px -8px rgba(79, 70, 229, 0.62);
 		}
 	}
 
 	.ui-button--secondary {
-		background: var(--surface-elevated);
+		background-color: var(--surface-elevated);
 		color: var(--text-primary);
 		border: 1px solid var(--border-strong);
 
 		&:hover:not(:disabled) {
-			background: var(--surface-muted);
+			background-color: var(--surface-muted);
 			border-color: var(--color-accent);
 		}
 	}
 
 	.ui-button--ghost {
-		background: transparent;
-		color: var(--text-secondary);
+		background-color: transparent;
+		color: var(--text-primary);
+		border: 1px solid transparent;
 
 		&:hover:not(:disabled) {
-			background: var(--surface-muted);
-			color: var(--text-primary);
+			background-color: var(--surface-muted);
+			border-color: var(--border-subtle);
 		}
 	}
 
 	.ui-button--danger {
-		background: var(--status-danger);
+		background-color: var(--status-danger);
 		color: #ffffff;
+		border: 1px solid rgba(255, 255, 255, 0.14);
 
 		&:hover:not(:disabled) {
 			filter: brightness(1.08);

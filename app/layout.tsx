@@ -1,10 +1,10 @@
+import '@/styles/global.scss';
 import type { ReactNode } from 'react';
 import type { Metadata, Viewport } from 'next';
 import { JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import { BRAND } from '@/constants/brand';
 import { AppProviders } from '@/components/Providers/AppProviders';
 import { AdminShell } from '@/components/Layout/AdminShell/AdminShell';
-import '@/styles/global.scss';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
 	variable: '--font-plus-jakarta',

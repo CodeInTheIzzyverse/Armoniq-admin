@@ -1,3 +1,5 @@
+@use 'layers';
+
 @layer components {
 	.permission-gate--disabled {
 		position: relative;
