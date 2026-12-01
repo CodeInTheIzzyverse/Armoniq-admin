@@ -1,11 +1,5 @@
-import { ModulePlaceholder } from '@/components/UI/ModulePlaceholder/ModulePlaceholder';
+import { UsersManager } from '@/components/Feature/Users/UsersManager/UsersManager';
 
 export default function UsersPage() {
-	return (
-		<ModulePlaceholder
-			title="Users Management"
-			description="Inspect registered customer accounts, roles, saved addresses, and order history."
-			milestone="UPCOMING MODULE"
-		/>
-	);
+	return <UsersManager />;
 }

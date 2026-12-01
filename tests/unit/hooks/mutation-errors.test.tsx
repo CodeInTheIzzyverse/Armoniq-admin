@@ -32,6 +32,7 @@ import {
 	useReorderSlides,
 	useUpdateSlide,
 } from '@/hooks/useSlides';
+import { useUpdateUser } from '@/hooks/useUsers';
 import { QUERY_KEYS } from '@/lib/query-keys';
 import { ApiClientError } from '@/services/api/api-error';
 import { bannersService } from '@/services/api/banners.service';
@@ -39,6 +40,7 @@ import { categoriesService } from '@/services/api/categories.service';
 import { ordersService } from '@/services/api/orders.service';
 import { productsService } from '@/services/api/products.service';
 import { slidesService } from '@/services/api/slides.service';
+import { usersService } from '@/services/api/users.service';
 import { useUiStore } from '@/store/ui.store';
 
 function createWrapper() {
@@ -451,5 +453,31 @@ describe('Category and Product mutation error toast handlers', () => {
 		).rejects.toThrow();
 
 		expect(useUiStore.getState().toasts.length).toBe(4);
+	});
+
+	it('emits error toasts for user management mutation failures', async () => {
+		vi.spyOn(usersService, 'update')
+			.mockRejectedValueOnce(
+				new ApiClientError({ message: 'Forbidden', statusCode: 403 }),
+			)
+			.mockRejectedValueOnce(new Error('Network down'));
+
+		const wrapper = createWrapper();
+		const { result } = renderHook(() => useUpdateUser(), { wrapper });
+
+		await expect(
+			result.current.mutateAsync({
+				id: 'u2',
+				payload: { role: 'ADMIN' },
+			}),
+		).rejects.toThrow();
+		await expect(
+			result.current.mutateAsync({
+				id: 'u2',
+				payload: { isActive: false },
+			}),
+		).rejects.toThrow();
+
+		expect(useUiStore.getState().toasts.length).toBe(2);
 	});
 });

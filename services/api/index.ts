@@ -13,3 +13,4 @@ export { mediaService } from './media.service';
 export { ordersService } from './orders.service';
 export { productsService } from './products.service';
 export { slidesService } from './slides.service';
+export { usersService } from './users.service';

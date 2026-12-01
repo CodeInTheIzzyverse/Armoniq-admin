@@ -36,6 +36,12 @@ export const QUERY_KEYS = {
 		list: (params?: Record<string, unknown>) =>
 			[...QUERY_KEYS.users.all, 'list', params ?? {}] as const,
 		detail: (id: string) => [...QUERY_KEYS.users.all, 'detail', id] as const,
+		addresses: (id: string) =>
+			[...QUERY_KEYS.users.all, 'addresses', id] as const,
+		orders: (id: string) =>
+			[...QUERY_KEYS.users.all, 'orders', id] as const,
+		loginAttempts: (params?: Record<string, unknown>) =>
+			[...QUERY_KEYS.users.all, 'login-attempts', params ?? {}] as const,
 	},
 	banners: {
 		all: ['banners'] as const,

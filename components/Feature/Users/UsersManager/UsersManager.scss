@@ -1,0 +1,130 @@
+@use 'vars' as *;
+@use 'mixins' as *;
+
+@layer components {
+	.users-manager {
+		display: flex;
+		flex-direction: column;
+		gap: $space-5;
+	}
+
+	.users-manager__header {
+		display: flex;
+		flex-direction: column;
+		gap: $space-4;
+
+		@include respond-to('sm') {
+			flex-direction: row;
+			align-items: center;
+			justify-content: space-between;
+		}
+	}
+
+	.users-manager__title {
+		margin-block-end: $space-1;
+	}
+
+	.users-manager__subtitle {
+		font-size: 0.9rem;
+		color: var(--text-secondary);
+		max-inline-size: 46rem;
+	}
+
+	.users-stats {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: $space-3;
+
+		@include respond-to('md') {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		@include respond-to('xl') {
+			grid-template-columns: repeat(5, minmax(0, 1fr));
+		}
+	}
+
+	.users-stat-card {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		padding: $space-4 $space-5;
+		@include card-surface($radius-lg);
+	}
+
+	.users-stat-card__label {
+		font-size: 0.78rem;
+		font-weight: 600;
+		color: var(--text-muted);
+	}
+
+	.users-stat-card__value {
+		font-size: 1.4rem;
+		font-weight: 700;
+		color: var(--text-primary);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.users-directory {
+		display: flex;
+		flex-direction: column;
+		gap: $space-4;
+	}
+
+	.users-filters {
+		display: flex;
+		flex-direction: column;
+		gap: $space-3;
+		padding: $space-4;
+		@include card-surface($radius-xl);
+
+		@include respond-to('lg') {
+			flex-direction: row;
+			align-items: center;
+			justify-content: space-between;
+		}
+	}
+
+	.users-filters__search {
+		position: relative;
+		flex: 1;
+		display: flex;
+		align-items: center;
+	}
+
+	.users-filters__icon {
+		position: absolute;
+		inset-inline-start: 0.75rem;
+		color: var(--text-muted);
+		pointer-events: none;
+	}
+
+	.users-filters__input,
+	.users-filters__select {
+		min-block-size: 2.5rem;
+		padding: 0.45rem 0.75rem;
+		border-radius: $radius-md;
+		border: 1px solid var(--border-subtle);
+		background: var(--surface-canvas);
+		color: var(--text-primary);
+		font-size: 0.85rem;
+		@include focus-ring(2px);
+	}
+
+	.users-filters__input {
+		inline-size: 100%;
+		padding-inline-start: 2.25rem;
+	}
+
+	.users-filters__controls {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: $space-2;
+	}
+
+	.users-surface {
+		padding: $space-5;
+		@include card-surface($radius-xl);
+	}
+}
