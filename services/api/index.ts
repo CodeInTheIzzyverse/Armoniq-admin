@@ -14,5 +14,6 @@ export { mediaService } from './media.service';
 export { ordersService } from './orders.service';
 export { productsService } from './products.service';
 export { reviewsService } from './reviews.service';
+export { settingsService } from './settings.service';
 export { slidesService } from './slides.service';
 export { usersService } from './users.service';

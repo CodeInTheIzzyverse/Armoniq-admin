@@ -38,6 +38,7 @@ import {
 	useUpdateSlide,
 } from '@/hooks/useSlides';
 import { useDeleteReview, useModerateReview } from '@/hooks/useReviews';
+import { useUpdateStoreSettings } from '@/hooks/useStoreSettings';
 import { useUpdateUser } from '@/hooks/useUsers';
 import { QUERY_KEYS } from '@/lib/query-keys';
 import { ApiClientError } from '@/services/api/api-error';
@@ -47,6 +48,7 @@ import { categoriesService } from '@/services/api/categories.service';
 import { ordersService } from '@/services/api/orders.service';
 import { productsService } from '@/services/api/products.service';
 import { reviewsService } from '@/services/api/reviews.service';
+import { settingsService } from '@/services/api/settings.service';
 import { slidesService } from '@/services/api/slides.service';
 import { usersService } from '@/services/api/users.service';
 import { useUiStore } from '@/store/ui.store';
@@ -542,5 +544,27 @@ describe('Category and Product mutation error toast handlers', () => {
 		).rejects.toThrow();
 
 		expect(useUiStore.getState().toasts.length).toBeGreaterThanOrEqual(4);
+	});
+
+	it('emits error toasts for store settings update failures', async () => {
+		vi.spyOn(settingsService, 'update')
+			.mockRejectedValueOnce(
+				new ApiClientError({ message: 'Invalid URL', statusCode: 400 }),
+			)
+			.mockRejectedValueOnce(new Error('Settings save failed'));
+
+		const wrapper = createWrapper();
+		const { result } = renderHook(() => useUpdateStoreSettings(), {
+			wrapper,
+		});
+
+		await expect(
+			result.current.mutateAsync({ storeName: 'Armoniq' }),
+		).rejects.toThrow();
+		await expect(
+			result.current.mutateAsync({ storeName: 'Armoniq' }),
+		).rejects.toThrow();
+
+		expect(useUiStore.getState().toasts.length).toBe(2);
 	});
 });
