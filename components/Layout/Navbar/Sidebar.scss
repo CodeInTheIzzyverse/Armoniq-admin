@@ -1,0 +1,211 @@
+@use 'vars' as *;
+@use 'mixins' as *;
+
+@layer layout {
+	.admin-sidebar {
+		display: none;
+
+		@include respond-to('lg') {
+			position: sticky;
+			inset-block-start: 0;
+			display: flex;
+			flex-direction: column;
+			inline-size: $sidebar-width;
+			block-size: 100dvh;
+			flex-shrink: 0;
+			background: var(--surface-sidebar);
+			border-inline-end: 1px solid var(--border-subtle);
+			transition: inline-size $duration-base $ease-standard;
+			z-index: $z-sidebar;
+		}
+	}
+
+	.admin-sidebar--collapsed {
+		@include respond-to('lg') {
+			inline-size: $sidebar-collapsed-width;
+		}
+	}
+
+	.admin-sidebar__brand {
+		min-block-size: $header-height;
+		padding-inline: $space-4;
+		border-block-end: 1px solid var(--border-subtle);
+		@include flex-between($space-2);
+	}
+
+	.admin-sidebar--collapsed .admin-sidebar__brand {
+		justify-content: center;
+		padding-inline: $space-2;
+		position: relative;
+	}
+
+	.admin-sidebar__logo-link {
+		display: inline-flex;
+		align-items: center;
+		gap: $space-3;
+		min-inline-size: 0;
+		border-radius: $radius-md;
+		@include focus-ring(2px);
+	}
+
+	.admin-sidebar__logo-mark {
+		inline-size: 2.35rem;
+		block-size: 2.35rem;
+		border-radius: $radius-md;
+		background-image: var(--gradient-brand);
+		color: #ffffff;
+		box-shadow: var(--shadow-glow);
+		flex-shrink: 0;
+		@include flex-center;
+	}
+
+	.admin-sidebar__logo-copy {
+		display: flex;
+		flex-direction: column;
+		min-inline-size: 0;
+	}
+
+	.admin-sidebar__logo-title {
+		font-size: 1.05rem;
+		font-weight: 800;
+		letter-spacing: -0.03em;
+		@include gradient-text;
+	}
+
+	.admin-sidebar__logo-sub {
+		font-size: 0.72rem;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--text-muted);
+	}
+
+	.admin-sidebar__collapse-btn {
+		inline-size: 1.9rem;
+		block-size: 1.9rem;
+		border-radius: $radius-sm;
+		border: 1px solid var(--border-subtle);
+		background: var(--surface-card);
+		color: var(--text-secondary);
+		transition:
+			background-color $duration-fast $ease-standard,
+			color $duration-fast $ease-standard,
+			border-color $duration-fast $ease-standard;
+		@include flex-center;
+		@include focus-ring(2px);
+
+		&:hover {
+			background: var(--surface-muted);
+			color: var(--text-primary);
+			border-color: var(--border-strong);
+		}
+	}
+
+	.admin-sidebar--collapsed .admin-sidebar__collapse-btn {
+		position: absolute;
+		inset-inline-end: -0.95rem;
+		box-shadow: var(--shadow-sm);
+	}
+
+	.admin-sidebar__nav {
+		flex: 1;
+		overflow-y: auto;
+		padding: $space-5 $space-3;
+		display: flex;
+		flex-direction: column;
+		gap: $space-6;
+		@include custom-scrollbar;
+	}
+
+	.admin-sidebar__group {
+		display: flex;
+		flex-direction: column;
+		gap: $space-2;
+	}
+
+	.admin-sidebar__group-label {
+		padding-inline: $space-3;
+		font-size: 0.7rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--text-muted);
+	}
+
+	.admin-sidebar__list {
+		display: flex;
+		flex-direction: column;
+		gap: $space-1;
+	}
+
+	.admin-sidebar__link {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: $space-3;
+		padding-block: 0.65rem;
+		padding-inline: $space-3;
+		border-radius: $radius-md;
+		color: var(--text-secondary);
+		font-size: 0.9rem;
+		font-weight: 500;
+		transition:
+			background-color $duration-fast $ease-standard,
+			color $duration-fast $ease-standard,
+			transform $duration-fast $ease-standard;
+		@include focus-ring(2px);
+		@include interactive-target;
+
+		&:hover {
+			background: var(--surface-muted);
+			color: var(--text-primary);
+		}
+
+		&[aria-current='page'] {
+			background: var(--gradient-brand-soft);
+			color: var(--color-accent);
+			font-weight: 700;
+
+			&::before {
+				content: '';
+				position: absolute;
+				inset-inline-start: 0;
+				inset-block: 20%;
+				inline-size: 3px;
+				border-radius: $radius-pill;
+				background-image: var(--gradient-brand);
+			}
+		}
+
+		@media (forced-colors: active) {
+			&[aria-current='page'] {
+				border: 2px solid Highlight;
+			}
+		}
+	}
+
+	.admin-sidebar--collapsed .admin-sidebar__link {
+		justify-content: center;
+		padding-inline: 0;
+	}
+
+	.admin-sidebar__link-icon {
+		display: inline-flex;
+		flex-shrink: 0;
+	}
+
+	.admin-sidebar__link-text {
+		@include truncate(1);
+	}
+
+	.admin-sidebar__footer {
+		padding: $space-4;
+		border-block-start: 1px solid var(--border-subtle);
+		text-align: center;
+	}
+
+	.admin-sidebar__version {
+		font-size: 0.74rem;
+		color: var(--text-muted);
+	}
+}

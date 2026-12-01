@@ -1,0 +1,132 @@
+@use 'vars' as *;
+@use 'mixins' as *;
+
+@layer components {
+	.login-page {
+		min-block-size: 100dvh;
+		padding: $space-6 $space-4;
+		@include flex-center;
+	}
+
+	.login-card {
+		position: relative;
+		inline-size: min(100%, 27.5rem);
+		padding: $space-8 $space-6;
+		overflow: hidden;
+		@include card-surface($radius-xl);
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset-block-start: 0;
+			inset-inline: 0;
+			block-size: 4px;
+			background-image: var(--gradient-brand);
+		}
+
+		@include respond-to('sm') {
+			padding: $space-10 $space-8;
+		}
+	}
+
+	.login-card__header {
+		text-align: center;
+		margin-block-end: $space-6;
+	}
+
+	.login-card__logo {
+		inline-size: 3.4rem;
+		block-size: 3.4rem;
+		margin-inline: auto;
+		margin-block-end: $space-4;
+		border-radius: $radius-lg;
+		background-image: var(--gradient-brand);
+		color: #ffffff;
+		box-shadow: var(--shadow-glow);
+		@include flex-center;
+	}
+
+	.login-card__eyebrow {
+		font-size: 0.74rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--color-accent);
+		margin-block-end: $space-2;
+	}
+
+	.login-card__title {
+		margin-block-end: $space-2;
+	}
+
+	.login-card__subtitle {
+		color: var(--text-secondary);
+		font-size: 0.88rem;
+	}
+
+	.login-form {
+		display: flex;
+		flex-direction: column;
+		gap: $space-4;
+	}
+
+	.login-form__alert {
+		padding: $space-3 $space-4;
+		border-radius: $radius-md;
+		background: rgba(239, 68, 68, 0.12);
+		border: 1px solid rgba(239, 68, 68, 0.32);
+		color: var(--status-danger);
+		font-size: 0.86rem;
+		font-weight: 500;
+	}
+
+	.login-form__field {
+		display: flex;
+		flex-direction: column;
+		gap: $space-2;
+	}
+
+	.login-form__label {
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: var(--text-primary);
+	}
+
+	.login-form__input-wrap {
+		position: relative;
+		display: flex;
+		align-items: center;
+	}
+
+	.login-form__input-icon {
+		position: absolute;
+		inset-inline-start: 0.9rem;
+		color: var(--text-muted);
+		pointer-events: none;
+	}
+
+	.login-form__input {
+		inline-size: 100%;
+		padding-block: 0.72rem;
+		padding-inline-start: 2.6rem;
+		padding-inline-end: 0.95rem;
+		border-radius: $radius-md;
+		border: 1px solid var(--border-strong);
+		background: var(--surface-canvas);
+		color: var(--text-primary);
+		font-size: 0.94rem;
+		transition:
+			border-color $duration-fast $ease-standard,
+			box-shadow $duration-fast $ease-standard;
+
+		&::placeholder {
+			color: var(--text-muted);
+		}
+
+		&:focus-visible {
+			border-color: var(--color-accent);
+			outline: 2px solid var(--color-focus-ring);
+			outline-offset: 1px;
+		}
+	}
+}

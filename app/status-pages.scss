@@ -1,0 +1,55 @@
+@use 'vars' as *;
+@use 'mixins' as *;
+
+@layer components {
+	.status-page {
+		min-block-size: 70dvh;
+		padding: $space-6 $space-4;
+		@include flex-center;
+	}
+
+	.status-page__card {
+		inline-size: min(100%, 28rem);
+		padding: $space-8 $space-6;
+		text-align: center;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: $space-4;
+		@include card-surface($radius-xl);
+	}
+
+	.status-page__spinner {
+		inline-size: 2.4rem;
+		block-size: 2.4rem;
+		border-radius: $radius-pill;
+		border: 3px solid var(--border-strong);
+		border-block-start-color: var(--color-accent);
+		animation: armoniqSpin 0.75s linear infinite;
+	}
+
+	.status-page__code {
+		font-size: 0.78rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		color: var(--color-accent);
+	}
+
+	.status-page__desc {
+		color: var(--text-secondary);
+		font-size: 0.92rem;
+	}
+
+	.status-page__link {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		padding: 0.65rem $space-5;
+		border-radius: $radius-md;
+		background-image: var(--gradient-brand);
+		color: #ffffff;
+		font-weight: 600;
+		font-size: 0.9rem;
+		box-shadow: var(--shadow-glow);
+	}
+}

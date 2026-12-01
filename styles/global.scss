@@ -1,0 +1,308 @@
+@use 'layers';
+@use 'vars' as *;
+@use 'mixins' as *;
+@use 'reset';
+@use 'utilities';
+
+// =============================================================================
+// Design Tokens (Tier 1 Literal -> Tier 2 Semantic -> Tier 3 UI Surfaces)
+// =============================================================================
+@layer tokens {
+	:root {
+		color-scheme: light dark;
+
+		// Typography
+		--font-sans: var(--font-plus-jakarta), 'Inter', system-ui, -apple-system, sans-serif;
+		--font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+
+		// Brand Literal Tokens (Armoniq Acoustic Studio Palette)
+		--brand-indigo-500: #6366f1;
+		--brand-indigo-600: #4f46e5;
+		--brand-violet-500: #8b5cf6;
+		--brand-violet-600: #7c3aed;
+		--brand-amber-400: #fbbf24;
+		--brand-amber-500: #f59e0b;
+		--color-accent-amber: #f59e0b;
+
+		// Status Literal Tokens
+		--status-success: #10b981;
+		--status-warning: #f59e0b;
+		--status-danger: #ef4444;
+		--status-info: #3b82f6;
+
+		// Gradients
+		--gradient-brand: linear-gradient(135deg, #4f46e5 0%, #7c3aed 52%, #ec4899 100%);
+		--gradient-brand-soft-light: linear-gradient(
+			135deg,
+			rgba(79, 70, 229, 0.1) 0%,
+			rgba(124, 58, 237, 0.08) 60%,
+			rgba(245, 158, 11, 0.08) 100%
+		);
+		--gradient-brand-soft-dark: linear-gradient(
+			135deg,
+			rgba(99, 102, 241, 0.2) 0%,
+			rgba(139, 92, 246, 0.16) 60%,
+			rgba(251, 191, 36, 0.1) 100%
+		);
+		--gradient-ambient-light: radial-gradient(
+				circle at 10% 0%,
+				rgba(99, 102, 241, 0.09),
+				transparent 42%
+			),
+			radial-gradient(
+				circle at 92% 8%,
+				rgba(139, 92, 246, 0.08),
+				transparent 38%
+			);
+		--gradient-ambient-dark: radial-gradient(
+				circle at 10% 0%,
+				rgba(99, 102, 241, 0.22),
+				transparent 45%
+			),
+			radial-gradient(
+				circle at 92% 8%,
+				rgba(236, 72, 153, 0.12),
+				transparent 40%
+			);
+
+		// Light Palette Primitives
+		--bg-canvas-light: #f5f6fb;
+		--bg-surface-light: #ffffff;
+		--bg-surface-elevated-light: #ffffff;
+		--bg-surface-muted-light: #eef0f8;
+		--bg-sidebar-light: #ffffff;
+		--bg-glass-light: rgba(255, 255, 255, 0.78);
+		--text-primary-light: #0f172a;
+		--text-secondary-light: #475569;
+		--text-muted-light: #64748b;
+		--border-subtle-light: rgba(15, 23, 42, 0.08);
+		--border-strong-light: rgba(15, 23, 42, 0.16);
+		--accent-light: #4f46e5;
+		--focus-ring-light: #4f46e5;
+		--scrollbar-track-light: #eceff7;
+		--scrollbar-thumb-light: #94a3b8;
+
+		// Dark Palette Primitives
+		--bg-canvas-dark: #090b14;
+		--bg-surface-dark: #111526;
+		--bg-surface-elevated-dark: #171c33;
+		--bg-surface-muted-dark: #1b223d;
+		--bg-sidebar-dark: #0d101f;
+		--bg-glass-dark: rgba(13, 16, 31, 0.76);
+		--text-primary-dark: #f8fafc;
+		--text-secondary-dark: #cbd5e1;
+		--text-muted-dark: #94a3b8;
+		--border-subtle-dark: rgba(148, 163, 184, 0.14);
+		--border-strong-dark: rgba(148, 163, 184, 0.28);
+		--accent-dark: #818cf8;
+		--focus-ring-dark: #a5b4fc;
+		--scrollbar-track-dark: #0e1222;
+		--scrollbar-thumb-dark: #475569;
+
+		// Default Semantic Assignments (Light fallback)
+		--surface-canvas: var(--bg-canvas-light);
+		--surface-card: var(--bg-surface-light);
+		--surface-elevated: var(--bg-surface-elevated-light);
+		--surface-muted: var(--bg-surface-muted-light);
+		--surface-sidebar: var(--bg-sidebar-light);
+		--surface-glass: var(--bg-glass-light);
+		--gradient-brand-soft: var(--gradient-brand-soft-light);
+		--gradient-ambient: var(--gradient-ambient-light);
+		--text-primary: var(--text-primary-light);
+		--text-secondary: var(--text-secondary-light);
+		--text-muted: var(--text-muted-light);
+		--border-subtle: var(--border-subtle-light);
+		--border-strong: var(--border-strong-light);
+		--color-accent: var(--accent-light);
+		--color-focus-ring: var(--focus-ring-light);
+		--scrollbar-track: var(--scrollbar-track-light);
+		--scrollbar-thumb: var(--scrollbar-thumb-light);
+
+		// Shadows
+		--shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.06);
+		--shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.12), 0 2px 8px -2px rgba(15, 23, 42, 0.06);
+		--shadow-lg: 0 20px 48px -12px rgba(15, 23, 42, 0.22);
+		--shadow-glow: 0 10px 30px -8px rgba(79, 70, 229, 0.45);
+
+		// Mandatory fallback for browsers without light-dark()
+		@media (prefers-color-scheme: dark) {
+			--surface-canvas: var(--bg-canvas-dark);
+			--surface-card: var(--bg-surface-dark);
+			--surface-elevated: var(--bg-surface-elevated-dark);
+			--surface-muted: var(--bg-surface-muted-dark);
+			--surface-sidebar: var(--bg-sidebar-dark);
+			--surface-glass: var(--bg-glass-dark);
+			--gradient-brand-soft: var(--gradient-brand-soft-dark);
+			--gradient-ambient: var(--gradient-ambient-dark);
+			--text-primary: var(--text-primary-dark);
+			--text-secondary: var(--text-secondary-dark);
+			--text-muted: var(--text-muted-dark);
+			--border-subtle: var(--border-subtle-dark);
+			--border-strong: var(--border-strong-dark);
+			--color-accent: var(--accent-dark);
+			--color-focus-ring: var(--focus-ring-dark);
+			--scrollbar-track: var(--scrollbar-track-dark);
+			--scrollbar-thumb: var(--scrollbar-thumb-dark);
+			--shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.28);
+			--shadow-md: 0 10px 28px -6px rgba(0, 0, 0, 0.48);
+			--shadow-lg: 0 24px 56px -12px rgba(0, 0, 0, 0.65);
+		}
+
+		// Modern light-dark() automatic scheme resolution
+		@supports (color: light-dark(white, black)) {
+			--surface-canvas: light-dark(var(--bg-canvas-light), var(--bg-canvas-dark));
+			--surface-card: light-dark(var(--bg-surface-light), var(--bg-surface-dark));
+			--surface-elevated: light-dark(var(--bg-surface-elevated-light), var(--bg-surface-elevated-dark));
+			--surface-muted: light-dark(var(--bg-surface-muted-light), var(--bg-surface-muted-dark));
+			--surface-sidebar: light-dark(var(--bg-sidebar-light), var(--bg-sidebar-dark));
+			--surface-glass: light-dark(var(--bg-glass-light), var(--bg-glass-dark));
+			--text-primary: light-dark(var(--text-primary-light), var(--text-primary-dark));
+			--text-secondary: light-dark(var(--text-secondary-light), var(--text-secondary-dark));
+			--text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
+			--border-subtle: light-dark(var(--border-subtle-light), var(--border-subtle-dark));
+			--border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+			--color-accent: light-dark(var(--accent-light), var(--accent-dark));
+			--color-focus-ring: light-dark(var(--focus-ring-light), var(--focus-ring-dark));
+			--scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
+			--scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
+		}
+
+		accent-color: var(--color-accent);
+	}
+
+	// Explicit manual theme overrides from Admin Header theme toggle
+	:root[data-theme='light'] {
+		color-scheme: light;
+		--surface-canvas: var(--bg-canvas-light);
+		--surface-card: var(--bg-surface-light);
+		--surface-elevated: var(--bg-surface-elevated-light);
+		--surface-muted: var(--bg-surface-muted-light);
+		--surface-sidebar: var(--bg-sidebar-light);
+		--surface-glass: var(--bg-glass-light);
+		--gradient-brand-soft: var(--gradient-brand-soft-light);
+		--gradient-ambient: var(--gradient-ambient-light);
+		--text-primary: var(--text-primary-light);
+		--text-secondary: var(--text-secondary-light);
+		--text-muted: var(--text-muted-light);
+		--border-subtle: var(--border-subtle-light);
+		--border-strong: var(--border-strong-light);
+		--color-accent: var(--accent-light);
+		--color-focus-ring: var(--focus-ring-light);
+		--scrollbar-track: var(--scrollbar-track-light);
+		--scrollbar-thumb: var(--scrollbar-thumb-light);
+	}
+
+	:root[data-theme='dark'] {
+		color-scheme: dark;
+		--surface-canvas: var(--bg-canvas-dark);
+		--surface-card: var(--bg-surface-dark);
+		--surface-elevated: var(--bg-surface-elevated-dark);
+		--surface-muted: var(--bg-surface-muted-dark);
+		--surface-sidebar: var(--bg-sidebar-dark);
+		--surface-glass: var(--bg-glass-dark);
+		--gradient-brand-soft: var(--gradient-brand-soft-dark);
+		--gradient-ambient: var(--gradient-ambient-dark);
+		--text-primary: var(--text-primary-dark);
+		--text-secondary: var(--text-secondary-dark);
+		--text-muted: var(--text-muted-dark);
+		--border-subtle: var(--border-subtle-dark);
+		--border-strong: var(--border-strong-dark);
+		--color-accent: var(--accent-dark);
+		--color-focus-ring: var(--focus-ring-dark);
+		--scrollbar-track: var(--scrollbar-track-dark);
+		--scrollbar-thumb: var(--scrollbar-thumb-dark);
+		--shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.28);
+		--shadow-md: 0 10px 28px -6px rgba(0, 0, 0, 0.48);
+		--shadow-lg: 0 24px 56px -12px rgba(0, 0, 0, 0.65);
+	}
+}
+
+// =============================================================================
+// Base Typography & Global Surface
+// =============================================================================
+@layer base {
+	html {
+		font-family: var(--font-sans);
+		background-color: var(--surface-canvas);
+		color: var(--text-primary);
+		@include custom-scrollbar;
+	}
+
+	body {
+		background-color: var(--surface-canvas);
+		background-image: var(--gradient-ambient);
+		background-attachment: fixed;
+		color: var(--text-primary);
+		font-size: 0.95rem;
+	}
+
+	h1 {
+		font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.15rem);
+		font-weight: 700;
+		letter-spacing: -0.025em;
+	}
+
+	h2 {
+		font-size: clamp(1.25rem, 1.05rem + 0.75vw, 1.55rem);
+		font-weight: 700;
+		letter-spacing: -0.02em;
+	}
+
+	h3 {
+		font-size: clamp(1.05rem, 0.98rem + 0.35vw, 1.2rem);
+		font-weight: 600;
+	}
+
+	:where(a:any-link, button, input, select, textarea, [tabindex='-1']):focus-visible {
+		outline: 2px solid var(--color-focus-ring);
+		outline-offset: 2px;
+	}
+
+	::selection {
+		background: rgba(99, 102, 241, 0.28);
+		color: inherit;
+	}
+}
+
+// =============================================================================
+// Keyframes & Reduced Motion
+// =============================================================================
+@keyframes armoniqFadeUp {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes armoniqPulseRing {
+	0%,
+	100% {
+		transform: scale(1);
+		opacity: 0.65;
+	}
+	50% {
+		transform: scale(1.08);
+		opacity: 1;
+	}
+}
+
+@keyframes armoniqSpin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}

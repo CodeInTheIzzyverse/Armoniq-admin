@@ -1,0 +1,52 @@
+export const QUERY_KEYS = {
+	auth: {
+		all: ['auth'] as const,
+		me: () => [...QUERY_KEYS.auth.all, 'me'] as const,
+	},
+	dashboard: {
+		all: ['dashboard'] as const,
+		summary: () => [...QUERY_KEYS.dashboard.all, 'summary'] as const,
+	},
+	products: {
+		all: ['products'] as const,
+		list: (params?: Record<string, unknown>) =>
+			[...QUERY_KEYS.products.all, 'list', params ?? {}] as const,
+		detail: (id: string) => [...QUERY_KEYS.products.all, 'detail', id] as const,
+	},
+	categories: {
+		all: ['categories'] as const,
+		list: () => [...QUERY_KEYS.categories.all, 'list'] as const,
+	},
+	orders: {
+		all: ['orders'] as const,
+		list: (params?: Record<string, unknown>) =>
+			[...QUERY_KEYS.orders.all, 'list', params ?? {}] as const,
+		detail: (id: string) => [...QUERY_KEYS.orders.all, 'detail', id] as const,
+	},
+	users: {
+		all: ['users'] as const,
+		list: (params?: Record<string, unknown>) =>
+			[...QUERY_KEYS.users.all, 'list', params ?? {}] as const,
+		detail: (id: string) => [...QUERY_KEYS.users.all, 'detail', id] as const,
+	},
+	banners: {
+		all: ['banners'] as const,
+		list: (params?: Record<string, unknown>) =>
+			[...QUERY_KEYS.banners.all, 'list', params ?? {}] as const,
+	},
+	slides: {
+		all: ['slides'] as const,
+		list: (params?: Record<string, unknown>) =>
+			[...QUERY_KEYS.slides.all, 'list', params ?? {}] as const,
+	},
+	blog: {
+		all: ['blog'] as const,
+		list: (params?: Record<string, unknown>) =>
+			[...QUERY_KEYS.blog.all, 'list', params ?? {}] as const,
+		detail: (id: string) => [...QUERY_KEYS.blog.all, 'detail', id] as const,
+	},
+	settings: {
+		all: ['settings'] as const,
+		store: () => [...QUERY_KEYS.settings.all, 'store'] as const,
+	},
+} as const;

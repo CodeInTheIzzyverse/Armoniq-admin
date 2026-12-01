@@ -1,0 +1,42 @@
+@use 'vars' as *;
+@use 'mixins' as *;
+
+@layer components {
+	.module-placeholder__card {
+		position: relative;
+		overflow: hidden;
+		padding: $space-8 $space-6;
+		@include card-surface($radius-xl);
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset-block-start: 0;
+			inset-inline: 0;
+			block-size: 3px;
+			background-image: var(--gradient-brand);
+		}
+	}
+
+	.module-placeholder__pill {
+		display: inline-flex;
+		align-items: center;
+		gap: $space-2;
+		padding: $space-1 $space-3;
+		border-radius: $radius-pill;
+		background: var(--gradient-brand-soft);
+		color: var(--color-accent);
+		font-size: 0.76rem;
+		font-weight: 700;
+		margin-block-end: $space-4;
+	}
+
+	.module-placeholder__title {
+		margin-block-end: $space-3;
+	}
+
+	.module-placeholder__description {
+		color: var(--text-secondary);
+		max-inline-size: 46rem;
+	}
+}

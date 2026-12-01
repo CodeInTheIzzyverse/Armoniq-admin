@@ -1,0 +1,91 @@
+// =============================================================================
+// Modern Semantic Reset (Scoped inside @layer reset, avoiding heavy * overrides)
+// =============================================================================
+
+@layer reset {
+	html {
+		box-sizing: border-box;
+		-webkit-text-size-adjust: 100%;
+		text-size-adjust: 100%;
+		hanging-punctuation: first last;
+	}
+
+	:where(
+		body,
+		header,
+		nav,
+		main,
+		aside,
+		footer,
+		section,
+		article,
+		div,
+		ul,
+		ol,
+		li,
+		figure,
+		form,
+		fieldset,
+		dialog,
+		button,
+		input,
+		textarea,
+		select,
+		a,
+		span
+	) {
+		box-sizing: inherit;
+	}
+
+	body {
+		margin: 0;
+		min-block-size: 100dvh;
+		line-height: 1.55;
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+		text-rendering: optimizeLegibility;
+	}
+
+	:where(h1, h2, h3, h4, h5, h6) {
+		margin: 0;
+		text-wrap: balance;
+		line-height: 1.2;
+	}
+
+	:where(p) {
+		margin: 0;
+		text-wrap: pretty;
+	}
+
+	:where(ul, ol) {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	:where(img, picture, video, canvas, svg) {
+		display: block;
+		max-inline-size: 100%;
+	}
+
+	:where(button, input, textarea, select) {
+		font: inherit;
+		color: inherit;
+	}
+
+	:where(button) {
+		cursor: pointer;
+		background: transparent;
+		border: 0;
+		padding: 0;
+	}
+
+	:where(a) {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	:where([hidden]) {
+		display: none !important;
+	}
+}

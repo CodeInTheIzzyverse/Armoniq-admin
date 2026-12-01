@@ -1,0 +1,64 @@
+@use 'vars' as *;
+@use 'mixins' as *;
+
+@layer layout {
+	.public-shell {
+		min-block-size: 100dvh;
+	}
+
+	.admin-shell {
+		display: flex;
+		min-block-size: 100dvh;
+		inline-size: 100%;
+	}
+
+	.admin-shell__workspace {
+		flex: 1;
+		min-inline-size: 0;
+		display: flex;
+		flex-direction: column;
+		min-block-size: 100dvh;
+	}
+
+	.admin-shell__main {
+		flex: 1;
+		padding: $space-5 $space-4;
+
+		@include respond-to('md') {
+			padding: $space-6;
+		}
+
+		@include respond-to('xl') {
+			padding: $space-8;
+		}
+	}
+
+	.admin-shell__container {
+		max-inline-size: $content-max-width;
+		margin-inline: auto;
+		inline-size: 100%;
+	}
+
+	.admin-shell-loading {
+		min-block-size: 100dvh;
+		flex-direction: column;
+		gap: $space-4;
+		padding: $space-6;
+		@include flex-center;
+	}
+
+	.admin-shell-loading__spinner {
+		inline-size: 2.5rem;
+		block-size: 2.5rem;
+		border-radius: $radius-pill;
+		border: 3px solid var(--border-strong);
+		border-block-start-color: var(--color-accent);
+		animation: armoniqSpin 0.8s linear infinite;
+	}
+
+	.admin-shell-loading__text {
+		color: var(--text-secondary);
+		font-size: 0.92rem;
+		font-weight: 500;
+	}
+}

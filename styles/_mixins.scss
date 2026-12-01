@@ -1,0 +1,122 @@
+@use 'sass:map';
+@use 'vars' as *;
+
+// Mobile-first min-width media query
+@mixin respond-to($breakpoint) {
+	$value: map.get($breakpoints, $breakpoint);
+
+	@if $value != null {
+		@media (min-width: $value) {
+			@content;
+		}
+	} @else {
+		@error 'Unknown breakpoint `#{$breakpoint}` in $breakpoints map.';
+	}
+}
+
+// Max-width media query (escape hatch only)
+@mixin respond-below($breakpoint) {
+	$value: map.get($breakpoints, $breakpoint);
+
+	@if $value != null {
+		@media (max-width: ($value - 0.02px)) {
+			@content;
+		}
+	} @else {
+		@error 'Unknown breakpoint `#{$breakpoint}` in $breakpoints map.';
+	}
+}
+
+@mixin flex-center($gap: 0) {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	@if $gap != 0 {
+		gap: $gap;
+	}
+}
+
+@mixin flex-between($gap: $space-3) {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: $gap;
+}
+
+@mixin focus-ring($offset: 2px) {
+	&:focus-visible {
+		outline: 2px solid var(--color-focus-ring);
+		outline-offset: $offset;
+	}
+}
+
+@mixin interactive-target {
+	min-block-size: 2.5rem;
+	min-inline-size: 2.5rem;
+
+	@media (pointer: coarse) {
+		min-block-size: 2.75rem;
+		min-inline-size: 2.75rem;
+	}
+}
+
+@mixin card-surface($radius: $radius-lg) {
+	background: var(--surface-card);
+	border: 1px solid var(--border-subtle);
+	border-radius: $radius;
+	box-shadow: var(--shadow-sm);
+}
+
+@mixin glass-surface {
+	background: var(--surface-glass);
+	backdrop-filter: blur(14px);
+	-webkit-backdrop-filter: blur(14px);
+	border-block-end: 1px solid var(--border-subtle);
+}
+
+@mixin gradient-brand {
+	background-image: var(--gradient-brand);
+}
+
+@mixin gradient-text {
+	background-image: var(--gradient-brand);
+	background-clip: text;
+	-webkit-background-clip: text;
+	color: transparent;
+}
+
+@mixin truncate($lines: 1) {
+	@if $lines == 1 {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	} @else {
+		display: -webkit-box;
+		-webkit-line-clamp: $lines;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+}
+
+@mixin custom-scrollbar {
+	scrollbar-width: thin;
+	scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+
+	@supports not (scrollbar-color: auto) {
+		scrollbar-width: auto;
+
+		&::-webkit-scrollbar {
+			width: 8px;
+			height: 8px;
+		}
+
+		&::-webkit-scrollbar-track {
+			background: var(--scrollbar-track);
+		}
+
+		&::-webkit-scrollbar-thumb {
+			background: var(--scrollbar-thumb);
+			border-radius: $radius-pill;
+		}
+	}
+}

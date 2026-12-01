@@ -1,0 +1,26 @@
+@use 'vars' as *;
+@use 'mixins' as *;
+
+@layer layout {
+	.admin-footer {
+		padding: $space-4;
+		border-block-start: 1px solid var(--border-subtle);
+		display: flex;
+		flex-direction: column;
+		gap: $space-2;
+		font-size: 0.8rem;
+		color: var(--text-muted);
+
+		@include respond-to('sm') {
+			flex-direction: row;
+			align-items: center;
+			justify-content: space-between;
+			padding-inline: $space-6;
+		}
+	}
+
+	.admin-footer__copy strong {
+		color: var(--text-secondary);
+		font-weight: 600;
+	}
+}

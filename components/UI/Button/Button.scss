@@ -1,0 +1,110 @@
+@use 'vars' as *;
+@use 'mixins' as *;
+
+@layer components {
+	.ui-button {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: $space-2;
+		border-radius: $radius-md;
+		font-weight: 600;
+		letter-spacing: -0.01em;
+		transition:
+			transform $duration-fast $ease-standard,
+			box-shadow $duration-fast $ease-standard,
+			background-color $duration-fast $ease-standard,
+			border-color $duration-fast $ease-standard,
+			opacity $duration-fast $ease-standard;
+		@include focus-ring(2px);
+		@include interactive-target;
+
+		&:disabled {
+			opacity: 0.55;
+			cursor: not-allowed;
+		}
+
+		&:active:not(:disabled) {
+			transform: translateY(1px);
+		}
+	}
+
+	.ui-button--sm {
+		padding-block: $space-2;
+		padding-inline: $space-3;
+		font-size: 0.85rem;
+	}
+
+	.ui-button--md {
+		padding-block: 0.65rem;
+		padding-inline: $space-5;
+		font-size: 0.92rem;
+	}
+
+	.ui-button--lg {
+		padding-block: 0.85rem;
+		padding-inline: $space-6;
+		font-size: 0.98rem;
+	}
+
+	.ui-button--full {
+		inline-size: 100%;
+	}
+
+	.ui-button--primary {
+		background-image: var(--gradient-brand);
+		color: #ffffff;
+		box-shadow: var(--shadow-glow);
+
+		&:hover:not(:disabled) {
+			filter: brightness(1.06);
+			box-shadow: 0 14px 34px -8px rgba(79, 70, 229, 0.58);
+		}
+	}
+
+	.ui-button--secondary {
+		background: var(--surface-elevated);
+		color: var(--text-primary);
+		border: 1px solid var(--border-strong);
+
+		&:hover:not(:disabled) {
+			background: var(--surface-muted);
+			border-color: var(--color-accent);
+		}
+	}
+
+	.ui-button--ghost {
+		background: transparent;
+		color: var(--text-secondary);
+
+		&:hover:not(:disabled) {
+			background: var(--surface-muted);
+			color: var(--text-primary);
+		}
+	}
+
+	.ui-button--danger {
+		background: var(--status-danger);
+		color: #ffffff;
+
+		&:hover:not(:disabled) {
+			filter: brightness(1.08);
+		}
+	}
+
+	.ui-button__icon {
+		display: inline-flex;
+		align-items: center;
+		flex-shrink: 0;
+	}
+
+	.ui-button__spinner {
+		inline-size: 1rem;
+		block-size: 1rem;
+		border-radius: $radius-pill;
+		border: 2px solid currentColor;
+		border-inline-end-color: transparent;
+		animation: armoniqSpin 0.65s linear infinite;
+	}
+}

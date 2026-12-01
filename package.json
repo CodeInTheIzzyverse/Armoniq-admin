@@ -6,15 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-
     "test:unit": "vitest run",
     "test:integration": "vitest run --dir tests/integration",
     "test:e2e": "playwright test",
     "test:coverage": "vitest run --coverage",
-    
     "test": "pnpm test:unit"
   },
   "dependencies": {
@@ -41,9 +38,11 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^4.3.4",
+    "@vitest/coverage-v8": "^4.1.11",
     "eslint": "^9",
     "eslint-config-next": "16.3.2",
     "jsdom": "^25.0.1",
+    "sass": "^1.108.2",
     "typescript": "^5",
     "vitest": "^4.1.11"
   },

@@ -1,0 +1,120 @@
+@use 'vars' as *;
+@use 'mixins' as *;
+
+@layer components {
+	.access-denied {
+		min-block-size: 100dvh;
+		padding: $space-6 $space-4;
+		@include flex-center;
+	}
+
+	.access-denied__card {
+		position: relative;
+		inline-size: min(100%, 30rem);
+		padding: $space-8 $space-6;
+		text-align: center;
+		overflow: hidden;
+		@include card-surface($radius-xl);
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset-block-start: 0;
+			inset-inline: 0;
+			block-size: 4px;
+			background-image: linear-gradient(90deg, #ef4444 0%, #f59e0b 50%, #7c3aed 100%);
+		}
+
+		@include respond-to('sm') {
+			padding: $space-10 $space-8;
+		}
+	}
+
+	.access-denied__badge {
+		position: relative;
+		inline-size: 4.5rem;
+		block-size: 4.5rem;
+		margin-inline: auto;
+		margin-block-end: $space-5;
+		border-radius: $radius-pill;
+		background: linear-gradient(135deg, rgba(239, 68, 68, 0.16), rgba(245, 158, 11, 0.16));
+		color: var(--status-danger);
+		@include flex-center;
+	}
+
+	.access-denied__ring {
+		position: absolute;
+		inset: -6px;
+		border-radius: inherit;
+		border: 1px solid rgba(239, 68, 68, 0.35);
+		animation: armoniqPulseRing 2.6s ease-in-out infinite;
+	}
+
+	.access-denied__code {
+		font-size: 0.78rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		color: var(--status-danger);
+		margin-block-end: $space-2;
+	}
+
+	.access-denied__title {
+		margin-block-end: $space-3;
+	}
+
+	.access-denied__message {
+		color: var(--text-secondary);
+		font-size: 0.95rem;
+		margin-block-end: $space-6;
+	}
+
+	.access-denied__meta {
+		margin: 0 0 $space-6;
+		padding: $space-4;
+		border-radius: $radius-md;
+		background: var(--surface-muted);
+		border: 1px solid var(--border-subtle);
+		text-align: start;
+		display: grid;
+		gap: $space-2;
+	}
+
+	.access-denied__meta-row {
+		@include flex-between($space-3);
+		font-size: 0.85rem;
+
+		dt {
+			color: var(--text-muted);
+		}
+
+		dd {
+			margin: 0;
+			font-weight: 600;
+			color: var(--text-primary);
+		}
+	}
+
+	.access-denied__actions {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: $space-3;
+	}
+
+	.access-denied__link {
+		display: inline-flex;
+		align-items: center;
+		gap: $space-2;
+		padding: $space-2 $space-4;
+		border-radius: $radius-md;
+		font-size: 0.9rem;
+		font-weight: 600;
+		color: var(--color-accent);
+		transition: background-color $duration-fast $ease-standard;
+		@include interactive-target;
+
+		&:hover {
+			background: var(--surface-muted);
+		}
+	}
+}

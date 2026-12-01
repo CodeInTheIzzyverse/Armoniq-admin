@@ -1,0 +1,60 @@
+@use 'vars' as *;
+@use 'mixins' as *;
+
+@layer utilities {
+	// Visually hidden but reachable by assistive tech; reveals on focus for skip links
+	.visually-hidden:where(:not(:focus-within, :active)) {
+		position: absolute !important;
+		clip-path: inset(50%) !important;
+		overflow: hidden !important;
+		inline-size: 1px !important;
+		block-size: 1px !important;
+		margin: -1px !important;
+		padding: 0 !important;
+		border: 0 !important;
+		white-space: nowrap !important;
+	}
+
+	.skip-link {
+		position: fixed;
+		inset-block-start: $space-3;
+		inset-inline-start: $space-3;
+		z-index: 200;
+		padding-block: $space-3;
+		padding-inline: $space-5;
+		border-radius: $radius-md;
+		background-image: var(--gradient-brand);
+		color: #ffffff;
+		font-weight: 600;
+		font-size: 0.9rem;
+		box-shadow: var(--shadow-lg);
+		transform: translateY(-140%);
+		transition: transform $duration-fast $ease-standard;
+
+		&:focus-visible {
+			transform: translateY(0);
+			outline: 3px solid var(--color-accent-amber);
+			outline-offset: 2px;
+		}
+	}
+
+	.gradient-text {
+		@include gradient-text;
+	}
+
+	.text-muted {
+		color: var(--text-secondary);
+	}
+
+	.text-subtle {
+		color: var(--text-muted);
+	}
+
+	.font-mono {
+		font-family: var(--font-mono);
+	}
+
+	.animate-fade-up {
+		animation: armoniqFadeUp $duration-slow $ease-standard both;
+	}
+}
