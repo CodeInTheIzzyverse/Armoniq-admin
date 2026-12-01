@@ -1,0 +1,33 @@
+@use 'vars' as *;
+@use 'mixins' as *;
+
+@layer components {
+	.ui-validated-form {
+		display: flex;
+		flex-direction: column;
+		gap: $space-5;
+	}
+
+	.ui-validated-form__body {
+		display: flex;
+		flex-direction: column;
+		gap: $space-4;
+	}
+
+	.ui-validated-form__footer {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: $space-3;
+		padding-block-start: $space-4;
+		border-block-start: 1px solid var(--border-subtle);
+	}
+
+	.ui-validated-form__actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: $space-2;
+	}
+}

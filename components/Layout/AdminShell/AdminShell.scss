@@ -10,6 +10,7 @@
 		display: flex;
 		min-block-size: 100dvh;
 		inline-size: 100%;
+		overflow-x: clip;
 	}
 
 	.admin-shell__workspace {
@@ -22,7 +23,12 @@
 
 	.admin-shell__main {
 		flex: 1;
-		padding: $space-5 $space-4;
+		min-inline-size: 0;
+		padding: $space-4 $space-3;
+
+		@include respond-to('sm') {
+			padding: $space-5 $space-4;
+		}
 
 		@include respond-to('md') {
 			padding: $space-6;

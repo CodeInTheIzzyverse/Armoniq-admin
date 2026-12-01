@@ -1,0 +1,95 @@
+@use 'vars' as *;
+@use 'mixins' as *;
+
+@layer components {
+	.ui-dialog {
+		padding: 0;
+		border: 0;
+		background: transparent;
+		max-inline-size: calc(100vw - 2rem);
+		max-block-size: calc(100dvh - 2rem);
+		margin: auto;
+		overflow: visible;
+
+		&::backdrop {
+			background: rgb(9 12 22 / 0.62);
+			backdrop-filter: blur(4px);
+		}
+	}
+
+	.ui-dialog--sm {
+		inline-size: min(26rem, calc(100vw - 2rem));
+	}
+
+	.ui-dialog--md {
+		inline-size: min(38rem, calc(100vw - 2rem));
+	}
+
+	.ui-dialog--lg {
+		inline-size: min(52rem, calc(100vw - 2rem));
+	}
+
+	.ui-dialog__surface {
+		display: flex;
+		flex-direction: column;
+		max-block-size: calc(100dvh - 2rem);
+		border-radius: $radius-xl;
+		border: 1px solid var(--border-subtle);
+		background: var(--surface-card);
+		box-shadow: var(--shadow-lg, var(--shadow-md));
+		overflow: hidden;
+	}
+
+	.ui-dialog__header {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: $space-3;
+		padding: $space-5;
+		border-block-end: 1px solid var(--border-subtle);
+	}
+
+	.ui-dialog__title {
+		margin: 0;
+		font-size: 1.08rem;
+		color: var(--text-primary);
+	}
+
+	.ui-dialog__description {
+		margin: 0.25rem 0 0;
+		font-size: 0.84rem;
+		color: var(--text-secondary);
+	}
+
+	.ui-dialog__close {
+		flex-shrink: 0;
+		inline-size: 2.1rem;
+		block-size: 2.1rem;
+		border-radius: $radius-md;
+		color: var(--text-muted);
+		@include flex-center;
+		@include focus-ring(2px);
+
+		&:hover {
+			background: var(--surface-muted);
+			color: var(--text-primary);
+		}
+	}
+
+	.ui-dialog__body {
+		padding: $space-5;
+		overflow-y: auto;
+		@include custom-scrollbar;
+	}
+
+	.ui-dialog__footer {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: flex-end;
+		gap: $space-2;
+		padding: $space-4 $space-5;
+		border-block-start: 1px solid var(--border-subtle);
+		background: var(--surface-muted);
+	}
+}

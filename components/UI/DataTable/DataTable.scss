@@ -1,0 +1,320 @@
+@use 'vars' as *;
+@use 'mixins' as *;
+
+@layer components {
+	.ui-data-table-root {
+		display: flex;
+		flex-direction: column;
+		gap: $space-4;
+		position: relative;
+	}
+
+	.ui-data-table__live-status {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.ui-data-table__toolbar {
+		display: flex;
+		flex-direction: column;
+		gap: $space-3;
+		padding: $space-4;
+		@include card-surface($radius-xl);
+
+		@include respond-to('md') {
+			flex-direction: row;
+			align-items: center;
+			justify-content: space-between;
+		}
+	}
+
+	.ui-data-table__search {
+		position: relative;
+		flex: 1;
+		display: flex;
+		align-items: center;
+	}
+
+	.ui-data-table__search-icon {
+		position: absolute;
+		inset-inline-start: 0.75rem;
+		color: var(--text-muted);
+		pointer-events: none;
+	}
+
+	.ui-data-table__search-input {
+		inline-size: 100%;
+		min-block-size: 2.45rem;
+		padding: 0.45rem 0.75rem 0.45rem 2.25rem;
+		border-radius: $radius-md;
+		border: 1px solid var(--border-subtle);
+		background: var(--surface-canvas);
+		color: var(--text-primary);
+		font-size: 0.85rem;
+		@include focus-ring(2px);
+	}
+
+	.ui-data-table__filters {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: $space-2;
+	}
+
+	.ui-data-table__reset-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		min-block-size: 2.35rem;
+		padding: 0.35rem 0.7rem;
+		border-radius: $radius-md;
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: var(--text-secondary);
+		@include focus-ring(2px);
+
+		&:hover {
+			background: var(--surface-muted);
+			color: var(--text-primary);
+		}
+	}
+
+	.ui-data-table__selection-bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: $space-3;
+		padding: $space-3 $space-4;
+		border-radius: $radius-lg;
+		border: 1px solid var(--color-accent);
+		background: var(--color-accent-soft);
+	}
+
+	.ui-data-table__selection-count {
+		font-size: 0.82rem;
+		font-weight: 700;
+		color: var(--color-accent);
+	}
+
+	.ui-data-table__bulk-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: $space-2;
+	}
+
+	.ui-data-table__clear-selection {
+		font-size: 0.78rem;
+		font-weight: 600;
+		color: var(--text-secondary);
+		padding: 0.25rem 0.55rem;
+		border-radius: $radius-sm;
+		@include focus-ring(2px);
+
+		&:hover {
+			color: var(--text-primary);
+			text-decoration: underline;
+		}
+	}
+
+	.ui-data-table__surface {
+		padding: $space-5;
+		@include card-surface($radius-xl);
+	}
+
+	.ui-data-table__wrapper {
+		overflow: auto;
+		max-inline-size: 100%;
+		max-block-size: min(44rem, 75vh);
+		container-type: inline-size;
+		border-radius: $radius-lg;
+		border: 1px solid var(--border-subtle);
+		background: var(--surface-card);
+		@include custom-scrollbar;
+		@include focus-ring(2px);
+	}
+
+	.ui-data-table {
+		inline-size: 100%;
+		min-inline-size: 46rem;
+		border-collapse: separate;
+		border-spacing: 0;
+		font-size: 0.85rem;
+		text-align: start;
+
+		thead {
+			position: sticky;
+			inset-block-start: 0;
+			z-index: 2;
+			background: var(--surface-muted);
+		}
+
+		thead th {
+			padding: 0.78rem 0.9rem;
+			font-size: 0.72rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.06em;
+			color: var(--text-muted);
+			white-space: nowrap;
+			border-block-end: 1px solid var(--border-subtle);
+			background: var(--surface-muted);
+
+			&:has(> button) {
+				padding: 0;
+			}
+		}
+
+		thead th[aria-sort] .ui-data-table__sort-btn {
+			color: var(--color-accent);
+		}
+
+		thead th[aria-sort] .ui-data-table__sort-icon {
+			opacity: 1;
+		}
+
+		tbody tr {
+			transition: background-color $duration-fast $ease-standard;
+
+			&:hover {
+				background: var(--surface-canvas);
+			}
+		}
+
+		tbody tr.ui-data-table__row--selected {
+			background: var(--color-accent-soft);
+		}
+
+		tbody th,
+		tbody td {
+			padding: 0.82rem 0.9rem;
+			border-block-end: 1px solid var(--border-subtle);
+			vertical-align: middle;
+			white-space: nowrap;
+		}
+
+		tbody th {
+			font-weight: 600;
+			color: var(--text-primary);
+		}
+
+		tbody tr:last-child th,
+		tbody tr:last-child td {
+			border-block-end: 0;
+		}
+	}
+
+	.ui-data-table__check-col {
+		inline-size: 2.75rem;
+		text-align: center;
+
+		input[type='checkbox'] {
+			inline-size: 1rem;
+			block-size: 1rem;
+			accent-color: var(--color-accent);
+			cursor: pointer;
+		}
+	}
+
+	.ui-data-table__align-end {
+		text-align: end;
+	}
+
+	.ui-data-table__align-center {
+		text-align: center;
+	}
+
+	.ui-data-table__sort-btn {
+		inline-size: 100%;
+		min-block-size: 2.5rem;
+		padding: 0.78rem 0.9rem;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		font: inherit;
+		text-transform: inherit;
+		letter-spacing: inherit;
+		color: inherit;
+		text-align: start;
+		@include focus-ring(-2px);
+
+		&:hover {
+			color: var(--text-primary);
+		}
+	}
+
+	.ui-data-table__sort-icon {
+		display: inline-flex;
+		opacity: 0.55;
+	}
+
+	@container (width < 680px) {
+		.ui-data-table__wrapper {
+			max-block-size: none;
+			border: 0;
+			background: transparent;
+		}
+
+		.ui-data-table {
+			min-inline-size: 0;
+			display: block;
+
+			thead {
+				display: none;
+			}
+
+			tbody,
+			tr,
+			th,
+			td {
+				display: block;
+			}
+
+			tbody {
+				display: flex;
+				flex-direction: column;
+				gap: $space-3;
+			}
+
+			tbody tr {
+				border-radius: $radius-lg;
+				border: 1px solid var(--border-subtle);
+				background: var(--surface-card);
+				overflow: hidden;
+			}
+
+			tbody th {
+				background: var(--surface-muted);
+				padding: $space-3 $space-4;
+			}
+
+			tbody td {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: $space-3;
+				padding: $space-2 $space-4;
+				white-space: normal;
+
+				&::before {
+					content: attr(data-label) ': ';
+					font-size: 0.72rem;
+					font-weight: 700;
+					text-transform: uppercase;
+					letter-spacing: 0.05em;
+					color: var(--text-muted);
+				}
+			}
+
+			.ui-data-table__check-col {
+				inline-size: auto;
+				text-align: end;
+			}
+		}
+	}
+}

@@ -1,0 +1,140 @@
+@use 'vars' as *;
+@use 'mixins' as *;
+
+@layer components {
+	.ui-dropdown {
+		position: relative;
+		display: inline-flex;
+	}
+
+	.ui-dropdown__trigger {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		min-block-size: 2.35rem;
+		padding: 0.4rem 0.78rem;
+		border-radius: $radius-md;
+		border: 1px solid var(--border-subtle);
+		background: var(--surface-card);
+		color: var(--text-primary);
+		font-size: 0.82rem;
+		font-weight: 600;
+		transition:
+			border-color $duration-fast $ease-standard,
+			background-color $duration-fast $ease-standard;
+		@include focus-ring(2px);
+
+		&:hover:not(:disabled) {
+			border-color: var(--color-accent);
+			background: var(--surface-canvas);
+		}
+
+		&:disabled {
+			opacity: 0.55;
+			cursor: not-allowed;
+		}
+	}
+
+	.ui-dropdown__panel {
+		min-inline-size: 11.5rem;
+		max-inline-size: min(18rem, 92vw);
+		padding: $space-1;
+		border-radius: $radius-lg;
+		border: 1px solid var(--border-subtle);
+		background: var(--surface-elevated, var(--surface-card));
+		box-shadow: var(--shadow-lg, var(--shadow-md));
+		color: var(--text-primary);
+	}
+
+	.ui-dropdown__panel:is(:popover-open, .\:popover-open),
+	.ui-dropdown__panel--fallback-open {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+
+	@supports not selector(:popover-open) {
+		.ui-dropdown__panel:not(.\:popover-open):not(
+				.ui-dropdown__panel--fallback-open
+			) {
+			display: none;
+		}
+
+		.ui-dropdown__panel--fallback-open {
+			position: absolute;
+			inset-block-start: calc(100% + 0.35rem);
+			inset-inline-start: 0;
+			z-index: $z-dropdown;
+		}
+
+		.ui-dropdown__panel--end.ui-dropdown__panel--fallback-open {
+			inset-inline-start: auto;
+			inset-inline-end: 0;
+		}
+	}
+
+	@supports (position-area: block-end) {
+		.ui-dropdown__panel {
+			inset: auto;
+			margin: 0.35rem 0 0;
+			position-area: block-end span-inline-end;
+			position-try-fallbacks:
+				flip-block, flip-inline, flip-block flip-inline;
+		}
+
+		.ui-dropdown__panel--end {
+			position-area: block-end span-inline-start;
+		}
+	}
+
+	@supports not (position-area: block-end) {
+		.ui-dropdown__panel:is(:popover-open, .\:popover-open) {
+			position: fixed;
+			inset: auto $space-4 $space-4 $space-4;
+			inline-size: auto;
+			max-inline-size: 24rem;
+			margin-inline: auto;
+		}
+	}
+
+	.ui-dropdown__item {
+		inline-size: 100%;
+		min-block-size: 2.2rem;
+		padding: 0.45rem 0.7rem;
+		border-radius: $radius-md;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: 0.82rem;
+		font-weight: 500;
+		color: var(--text-primary);
+		text-align: start;
+		transition:
+			background-color $duration-fast $ease-standard,
+			color $duration-fast $ease-standard;
+		@include focus-ring(-2px);
+
+		&:hover:not(:disabled) {
+			background: var(--surface-muted);
+		}
+
+		&:disabled {
+			opacity: 0.45;
+			cursor: not-allowed;
+		}
+	}
+
+	.ui-dropdown__item--danger {
+		color: var(--color-danger);
+
+		&:hover:not(:disabled) {
+			background: var(--color-danger-soft);
+		}
+	}
+
+	.ui-dropdown__item-icon {
+		display: inline-flex;
+		align-items: center;
+		flex-shrink: 0;
+	}
+}

@@ -1,0 +1,70 @@
+@use 'vars' as *;
+@use 'mixins' as *;
+
+@layer components {
+	.ui-field {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+		min-inline-size: 0;
+	}
+
+	.ui-field__label {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.2rem;
+		font-size: 0.78rem;
+		font-weight: 600;
+		color: var(--text-secondary);
+	}
+
+	.ui-field__required {
+		color: var(--color-danger);
+	}
+
+	.ui-field__control {
+		width: 100%;
+		min-block-size: 2.5rem;
+		padding: 0.5rem 0.75rem;
+		border-radius: $radius-md;
+		border: 1px solid var(--border-subtle);
+		background: var(--surface-canvas);
+		color: var(--text-primary);
+		font-size: 0.87rem;
+		transition: border-color $duration-fast $ease-standard;
+		@include focus-ring(2px);
+
+		&:hover:not(:disabled) {
+			border-color: var(--border-strong);
+		}
+
+		&:is(:user-invalid, [aria-invalid='true']) {
+			border-color: var(--color-danger);
+		}
+
+		&:disabled {
+			opacity: 0.55;
+			cursor: not-allowed;
+		}
+	}
+
+	.ui-field__control--textarea {
+		field-sizing: content;
+		height: auto;
+		min-block-size: 3lh;
+		max-block-size: 14lh;
+		line-height: 1.55;
+		resize: vertical;
+	}
+
+	.ui-field__hint {
+		font-size: 0.75rem;
+		color: var(--text-muted);
+	}
+
+	.ui-field__error {
+		font-size: 0.78rem;
+		font-weight: 600;
+		color: var(--color-danger);
+	}
+}
