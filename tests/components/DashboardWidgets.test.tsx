@@ -201,6 +201,36 @@ describe('Dashboard UI Primitives & Widgets', () => {
 		expect(screen.getByText('$4,850.00')).toBeInTheDocument();
 		expect(screen.getByText('18')).toBeInTheDocument();
 
+		// Partial orders error state
+		rerender(
+			<SalesStatsGrid
+				stats={SAMPLE_STATS}
+				ordersLoading={false}
+				usersLoading={false}
+				ordersError
+				usersError={false}
+				onRetryOrders={retryOrders}
+				onRetryUsers={retryUsers}
+			/>,
+		);
+		expect(screen.getByText('Orders unavailable')).toBeInTheDocument();
+
+		// Partial users error state
+		rerender(
+			<SalesStatsGrid
+				stats={SAMPLE_STATS}
+				ordersLoading={false}
+				usersLoading={false}
+				ordersError={false}
+				usersError
+				onRetryOrders={retryOrders}
+				onRetryUsers={retryUsers}
+			/>,
+		);
+		expect(
+			screen.getByText('User directory unavailable'),
+		).toBeInTheDocument();
+
 		rerender(
 			<SalesStatsGrid
 				stats={SAMPLE_STATS}

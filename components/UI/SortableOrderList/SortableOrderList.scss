@@ -1,0 +1,180 @@
+@use 'vars' as *;
+@use 'mixins' as *;
+
+:root.is-reordering,
+:root.is-reordering * {
+	cursor: grabbing !important;
+}
+
+@layer components {
+	.sortable-order-wrapper {
+		position: relative;
+	}
+
+	.sortable-order-list {
+		--drop-marker-color: var(--color-accent);
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: $space-3;
+
+		&[data-drop='true']::after {
+			content: '';
+			position: fixed;
+			pointer-events: none;
+			z-index: 80;
+			inset-inline-start: var(--drop-x, 0px);
+			inset-block-start: var(--drop-y, 0px);
+			inline-size: var(--drop-w, 0px);
+			block-size: var(--drop-h, 3px);
+			border-radius: $radius-pill;
+			background: var(--drop-marker-color);
+			box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25);
+
+			@media (forced-colors: active) {
+				background: Highlight;
+			}
+		}
+
+		&[data-drop='true']::before {
+			content: '';
+			position: fixed;
+			pointer-events: none;
+			z-index: 81;
+			inset-inline-start: calc(var(--drop-x, 0px) - 4px);
+			inset-block-start: calc(var(--drop-y, 0px) - 3.5px);
+			inline-size: 10px;
+			block-size: 10px;
+			border-radius: 50%;
+			background: var(--surface-card);
+			border: 2.5px solid var(--drop-marker-color);
+
+			@media (forced-colors: active) {
+				border-color: Highlight;
+			}
+		}
+	}
+
+	.sortable-order-item {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		align-items: stretch;
+		gap: $space-3;
+		padding: $space-4;
+		scroll-margin: $space-4;
+		transition:
+			box-shadow $duration-fast $ease-standard,
+			border-color $duration-fast $ease-standard,
+			scale $duration-fast $ease-standard;
+		@include card-surface($radius-xl);
+
+		&:has(.sortable-order-handle:focus-visible) {
+			outline: 2px solid var(--color-focus-ring);
+			outline-offset: 2px;
+		}
+	}
+
+	.sortable-order-item--dragging {
+		position: relative;
+		z-index: 40;
+		scale: 1.015;
+		box-shadow: var(--shadow-lg);
+		border-color: var(--color-accent);
+		pointer-events: none;
+	}
+
+	.sortable-order-item--grabbed {
+		border-color: var(--color-accent);
+		box-shadow: var(--shadow-md);
+		scale: 1.01;
+	}
+
+	.sortable-order-item__controls {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: $space-2;
+		padding-inline-end: $space-2;
+		border-inline-end: 1px solid var(--border-subtle);
+	}
+
+	.sortable-order-handle {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		inline-size: 2.25rem;
+		block-size: 2.25rem;
+		border-radius: $radius-md;
+		color: var(--text-muted);
+		cursor: grab;
+		touch-action: none;
+		-webkit-user-select: none;
+		user-select: none;
+		transition:
+			background-color $duration-fast $ease-standard,
+			color $duration-fast $ease-standard;
+
+		&:is(:hover, :focus-visible):not(:disabled) {
+			background: var(--gradient-brand-soft);
+			color: var(--color-accent);
+			outline: none;
+		}
+
+		&[aria-pressed='true'] {
+			background: var(--color-accent);
+			color: #ffffff;
+		}
+
+		&:disabled {
+			opacity: 0.4;
+			cursor: not-allowed;
+		}
+	}
+
+	.sortable-order-badge {
+		font-size: 0.72rem;
+		font-weight: 700;
+		color: var(--text-muted);
+	}
+
+	.sortable-order-item__step-btns {
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+	}
+
+	.sortable-order-step-btn {
+		inline-size: 1.75rem;
+		block-size: 1.75rem;
+		border-radius: $radius-sm;
+		border: 1px solid var(--border-subtle);
+		background: var(--surface-canvas);
+		color: var(--text-secondary);
+		@include flex-center;
+		@include focus-ring(2px);
+
+		&:hover:not(:disabled) {
+			border-color: var(--color-accent);
+			color: var(--color-accent);
+		}
+
+		&:disabled {
+			opacity: 0.35;
+			cursor: not-allowed;
+		}
+	}
+
+	.sortable-order-item__content {
+		display: flex;
+		flex-direction: column;
+		gap: $space-2;
+		min-inline-size: 0;
+	}
+
+	.sortable-order-item__hint {
+		font-size: 0.75rem;
+		font-weight: 600;
+		color: var(--color-accent);
+	}
+}

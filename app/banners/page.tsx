@@ -1,11 +1,5 @@
-import { ModulePlaceholder } from '@/components/UI/ModulePlaceholder/ModulePlaceholder';
+import { BannersManager } from '@/components/Feature/Banners/BannersManager/BannersManager';
 
 export default function BannersPage() {
-	return (
-		<ModulePlaceholder
-			title="Promotional Banners"
-			description="Configure store promotional banners, links, display ordering, and visibility states."
-			milestone="UPCOMING MODULE"
-		/>
-	);
+	return <BannersManager />;
 }

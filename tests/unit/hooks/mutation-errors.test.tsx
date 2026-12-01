@@ -3,6 +3,12 @@ import { renderHook } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+	useCreateBanner,
+	useDeleteBanner,
+	useReorderBanners,
+	useUpdateBanner,
+} from '@/hooks/useBanners';
+import {
 	useCreateCategory,
 	useCreateSubcategory,
 	useDeleteCategory,
@@ -16,9 +22,18 @@ import {
 	useToggleProductFeatured,
 	useUpdateProduct,
 } from '@/hooks/useProducts';
+import {
+	useCreateSlide,
+	useDeleteSlide,
+	useReorderSlides,
+	useUpdateSlide,
+} from '@/hooks/useSlides';
+import { QUERY_KEYS } from '@/lib/query-keys';
 import { ApiClientError } from '@/services/api/api-error';
+import { bannersService } from '@/services/api/banners.service';
 import { categoriesService } from '@/services/api/categories.service';
 import { productsService } from '@/services/api/products.service';
+import { slidesService } from '@/services/api/slides.service';
 import { useUiStore } from '@/store/ui.store';
 
 function createWrapper() {
@@ -164,5 +179,221 @@ describe('Category and Product mutation error toast handlers', () => {
 		).rejects.toThrow();
 
 		expect(useUiStore.getState().toasts.length).toBe(4);
+	});
+
+	it('emits error toasts for banner and slide mutation failures', async () => {
+		const apiErr = new ApiClientError({
+			message: 'Forbidden',
+			statusCode: 403,
+		});
+		const genericErr = new Error('Timeout');
+
+		vi.spyOn(bannersService, 'create').mockRejectedValueOnce(apiErr);
+		vi.spyOn(bannersService, 'update').mockRejectedValue(genericErr);
+		vi.spyOn(bannersService, 'remove').mockRejectedValueOnce(apiErr);
+		vi.spyOn(slidesService, 'create').mockRejectedValueOnce(genericErr);
+		vi.spyOn(slidesService, 'update').mockRejectedValue(apiErr);
+		vi.spyOn(slidesService, 'remove').mockRejectedValueOnce(genericErr);
+
+		const wrapper = createWrapper();
+		const { result: cBanner } = renderHook(() => useCreateBanner(), {
+			wrapper,
+		});
+		const { result: uBanner } = renderHook(() => useUpdateBanner(), {
+			wrapper,
+		});
+		const { result: dBanner } = renderHook(() => useDeleteBanner(), {
+			wrapper,
+		});
+		const { result: rBanner } = renderHook(() => useReorderBanners(), {
+			wrapper,
+		});
+		const { result: cSlide } = renderHook(() => useCreateSlide(), {
+			wrapper,
+		});
+		const { result: uSlide } = renderHook(() => useUpdateSlide(), {
+			wrapper,
+		});
+		const { result: dSlide } = renderHook(() => useDeleteSlide(), {
+			wrapper,
+		});
+		const { result: rSlide } = renderHook(() => useReorderSlides(), {
+			wrapper,
+		});
+
+		await expect(
+			cBanner.current.mutateAsync({
+				title: 'B',
+				image: 'https://example.com/b.webp',
+			}),
+		).rejects.toThrow();
+		await expect(
+			uBanner.current.mutateAsync({ id: 'b1', payload: { title: 'B2' } }),
+		).rejects.toThrow();
+		await expect(
+			dBanner.current.mutateAsync({ id: 'b1' }),
+		).rejects.toThrow();
+		await expect(
+			rBanner.current.mutateAsync([
+				{
+					id: 'b2',
+					title: 'B2',
+					image: 'https://example.com/b2.webp',
+					position: 1,
+					isActive: true,
+					createdAt: '',
+					updatedAt: '',
+				},
+			]),
+		).rejects.toThrow();
+		await expect(
+			cSlide.current.mutateAsync({
+				title: 'S',
+				image: 'https://example.com/s.webp',
+			}),
+		).rejects.toThrow();
+		await expect(
+			uSlide.current.mutateAsync({ id: 's1', payload: { title: 'S2' } }),
+		).rejects.toThrow();
+		await expect(
+			dSlide.current.mutateAsync({ id: 's1' }),
+		).rejects.toThrow();
+		await expect(
+			rSlide.current.mutateAsync([
+				{
+					id: 's2',
+					title: 'S2',
+					image: 'https://example.com/s2.webp',
+					order: 1,
+					isActive: true,
+					createdAt: '',
+					updatedAt: '',
+				},
+			]),
+		).rejects.toThrow();
+
+		expect(useUiStore.getState().toasts.length).toBeGreaterThanOrEqual(4);
+	});
+
+	it('rolls back optimistic banner and slide reorder caches on failure and skips no-op reorders', async () => {
+		const client = new QueryClient({
+			defaultOptions: {
+				queries: { retry: false },
+				mutations: { retry: false },
+			},
+		});
+		const wrapper = ({ children }: { children: ReactNode }) => (
+			<QueryClientProvider client={client}>{children}</QueryClientProvider>
+		);
+
+		const existingBanners = [
+			{
+				id: 'b1',
+				title: 'B1',
+				image: 'https://example.com/b1.webp',
+				position: 0,
+				isActive: true,
+				createdAt: '',
+				updatedAt: '',
+			},
+			{
+				id: 'b2',
+				title: 'B2',
+				image: 'https://example.com/b2.webp',
+				position: 1,
+				isActive: true,
+				createdAt: '',
+				updatedAt: '',
+			},
+		];
+		const existingSlides = [
+			{
+				id: 's1',
+				title: 'S1',
+				image: 'https://example.com/s1.webp',
+				order: 0,
+				isActive: true,
+				createdAt: '',
+				updatedAt: '',
+			},
+			{
+				id: 's2',
+				title: 'S2',
+				image: 'https://example.com/s2.webp',
+				order: 1,
+				isActive: true,
+				createdAt: '',
+				updatedAt: '',
+			},
+		];
+
+		client.setQueryData(QUERY_KEYS.banners.list(), {
+			data: existingBanners,
+			meta: {
+				page: 1,
+				limit: 100,
+				total: 2,
+				pages: 1,
+				hasNextPage: false,
+				hasPreviousPage: false,
+			},
+		});
+		client.setQueryData(QUERY_KEYS.slides.list(), {
+			data: existingSlides,
+			meta: {
+				page: 1,
+				limit: 100,
+				total: 2,
+				pages: 1,
+				hasNextPage: false,
+				hasPreviousPage: false,
+			},
+		});
+
+		const bannerUpdateSpy = vi
+			.spyOn(bannersService, 'update')
+			.mockRejectedValue(
+				new ApiClientError({ message: 'Reorder denied', statusCode: 403 }),
+			);
+		const slideUpdateSpy = vi
+			.spyOn(slidesService, 'update')
+			.mockRejectedValue(new Error('Slide reorder timeout'));
+
+		const { result: rBanner } = renderHook(() => useReorderBanners(), {
+			wrapper,
+		});
+		const { result: rSlide } = renderHook(() => useReorderSlides(), {
+			wrapper,
+		});
+
+		// No-op reorder returns immediately without calling update
+		await rBanner.current.mutateAsync(existingBanners);
+		await rSlide.current.mutateAsync(existingSlides);
+		expect(bannerUpdateSpy).not.toHaveBeenCalled();
+		expect(slideUpdateSpy).not.toHaveBeenCalled();
+
+		// Failing reorder rolls back cached lists
+		await expect(
+			rBanner.current.mutateAsync([
+				existingBanners[1]!,
+				existingBanners[0]!,
+			]),
+		).rejects.toThrow();
+		await expect(
+			rSlide.current.mutateAsync([
+				existingSlides[1]!,
+				existingSlides[0]!,
+			]),
+		).rejects.toThrow();
+
+		const cachedBanners = client.getQueryData<{
+			data: typeof existingBanners;
+		}>(QUERY_KEYS.banners.list());
+		expect(cachedBanners?.data[0]?.id).toBe('b1');
+
+		const cachedSlides = client.getQueryData<{
+			data: typeof existingSlides;
+		}>(QUERY_KEYS.slides.list());
+		expect(cachedSlides?.data[0]?.id).toBe('s1');
 	});
 });
