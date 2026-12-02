@@ -48,10 +48,28 @@
 		gap: $space-2;
 	}
 
+	.auth-login-form__label-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: $space-2;
+	}
+
 	.auth-login-form__label {
 		font-size: 0.85rem;
 		font-weight: 600;
 		color: var(--text-primary);
+	}
+
+	.auth-login-form__forgot-link {
+		font-size: 0.82rem;
+		font-weight: 600;
+		color: var(--color-accent);
+		text-decoration: none;
+
+		&:hover {
+			text-decoration: underline;
+		}
 	}
 
 	.auth-login-form__input-wrap {

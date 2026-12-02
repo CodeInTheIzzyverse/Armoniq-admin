@@ -5,6 +5,8 @@ export const APP_ROUTES = {
 	HOME: '/',
 	LOGIN: '/login',
 	VERIFY_EMAIL: '/verify-email',
+	FORGOT_PASSWORD: '/forgot-password',
+	RESET_PASSWORD: '/reset-password',
 	UNAUTHORIZED: '/unauthorized',
 	DASHBOARD: '/dashboard',
 	PRODUCTS: '/products',
@@ -23,6 +25,8 @@ export const APP_ROUTES = {
 export const PUBLIC_ROUTES: readonly string[] = [
 	APP_ROUTES.LOGIN,
 	APP_ROUTES.VERIFY_EMAIL,
+	APP_ROUTES.FORGOT_PASSWORD,
+	APP_ROUTES.RESET_PASSWORD,
 	APP_ROUTES.UNAUTHORIZED,
 ];
 
@@ -33,6 +37,8 @@ export const API_ENDPOINTS = {
 		REFRESH: '/auth/refresh',
 		VERIFY_EMAIL: '/auth/verify-email',
 		RESEND_VERIFICATION: '/auth/resend-verification',
+		FORGOT_PASSWORD: '/auth/forgot-password',
+		RESET_PASSWORD: '/auth/reset-password',
 	},
 	USERS: {
 		ME: '/users/me',

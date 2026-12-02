@@ -135,7 +135,13 @@ export function useAuth() {
 	});
 
 	const logoutMutation = useMutation({
-		mutationFn: () => authService.logout(),
+		mutationFn: async () => {
+			try {
+				return await authService.logout();
+			} catch {
+				return { message: 'Signed out locally.' };
+			}
+		},
 		onSettled: () => {
 			clearSession();
 			queryClient.clear();

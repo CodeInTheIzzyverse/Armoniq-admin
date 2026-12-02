@@ -97,6 +97,18 @@
 		}
 	}
 
+	.ui-button__label {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: $space-2;
+		min-inline-size: 0;
+
+		svg {
+			flex-shrink: 0;
+		}
+	}
+
 	.ui-button__icon {
 		display: inline-flex;
 		align-items: center;

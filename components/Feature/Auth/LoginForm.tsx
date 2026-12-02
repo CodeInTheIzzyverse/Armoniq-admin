@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
@@ -13,6 +14,7 @@ import {
 	LockKeyhole,
 	Mail,
 } from 'lucide-react';
+import { APP_ROUTES } from '@/constants/routes';
 import { sanitizeRedirectPath } from '@/lib/auth-redirect';
 import {
 	loginSchema,
@@ -147,9 +149,17 @@ export function LoginForm({ redirectTo, reason }: LoginFormProps) {
 			</div>
 
 			<div className="auth-login-form__field">
-				<label htmlFor="password" className="auth-login-form__label">
-					Password
-				</label>
+				<div className="auth-login-form__label-row">
+					<label htmlFor="password" className="auth-login-form__label">
+						Password
+					</label>
+					<Link
+						href={APP_ROUTES.FORGOT_PASSWORD}
+						className="auth-login-form__forgot-link"
+					>
+						Forgot password?
+					</Link>
+				</div>
 				<div className="auth-login-form__input-wrap">
 					<LockKeyhole
 						size={17}
