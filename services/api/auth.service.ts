@@ -34,4 +34,23 @@ export const authService = {
 		const { data } = await httpClient.get<AuthUser>(API_ENDPOINTS.USERS.ME);
 		return data;
 	},
+
+	async verifyEmail(token: string, userId: string): Promise<MessageResponse> {
+		const { data } = await httpClient.post<MessageResponse>(
+			API_ENDPOINTS.AUTH.VERIFY_EMAIL,
+			undefined,
+			{
+				params: { token, userId },
+			},
+		);
+		return data;
+	},
+
+	async resendVerification(email: string): Promise<MessageResponse> {
+		const { data } = await httpClient.post<MessageResponse>(
+			API_ENDPOINTS.AUTH.RESEND_VERIFICATION,
+			{ email },
+		);
+		return data;
+	},
 };

@@ -1,0 +1,182 @@
+@use 'vars' as *;
+@use 'mixins' as *;
+
+@layer components {
+	.verify-email-page {
+		min-block-size: 100dvh;
+		padding: $space-6 $space-4;
+		@include flex-center;
+
+		@include respond-to('lg') {
+			padding: $space-8;
+		}
+	}
+
+	.verify-card {
+		position: relative;
+		inline-size: min(100%, 30rem);
+		padding: $space-8 $space-6;
+		border-radius: $radius-xl;
+		overflow: hidden;
+		text-align: center;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: $space-5;
+		@include card-surface($radius-xl);
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset-block-start: 0;
+			inset-inline: 0;
+			block-size: 4px;
+			background: var(--gradient-brand);
+		}
+
+		@include respond-to('md') {
+			padding: $space-10 $space-8;
+		}
+	}
+
+	.verify-card__brand {
+		display: inline-flex;
+		align-items: center;
+		gap: $space-2;
+		padding: 0.35rem 0.85rem;
+		border-radius: $radius-pill;
+		background: var(--surface-muted);
+		border: 1px solid var(--border-subtle);
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--color-accent);
+	}
+
+	.verify-card__icon {
+		inline-size: 3.75rem;
+		block-size: 3.75rem;
+		border-radius: $radius-lg;
+		@include flex-center;
+
+		&--loading {
+			background: rgba(99, 102, 241, 0.14);
+			color: var(--color-accent);
+			border: 1px solid rgba(99, 102, 241, 0.28);
+		}
+
+		&--success {
+			background: rgba(16, 185, 129, 0.14);
+			color: var(--status-success);
+			border: 1px solid rgba(16, 185, 129, 0.32);
+		}
+
+		&--error {
+			background: rgba(239, 68, 68, 0.14);
+			color: var(--status-danger);
+			border: 1px solid rgba(239, 68, 68, 0.32);
+		}
+	}
+
+	.verify-card__spinner {
+		animation: verify-spin 0.9s linear infinite;
+	}
+
+	.verify-card__content {
+		display: flex;
+		flex-direction: column;
+		gap: $space-2;
+	}
+
+	.verify-card__title {
+		font-size: 1.45rem;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		color: var(--text-primary);
+	}
+
+	.verify-card__message {
+		font-size: 0.93rem;
+		line-height: 1.6;
+		color: var(--text-secondary);
+		max-inline-size: 24rem;
+	}
+
+	.verify-card__actions {
+		inline-size: 100%;
+		display: flex;
+		flex-direction: column;
+		gap: $space-3;
+	}
+
+	.verify-card__resend {
+		inline-size: 100%;
+		padding-block-start: $space-4;
+		border-block-start: 1px solid var(--border-subtle);
+		display: flex;
+		flex-direction: column;
+		gap: $space-3;
+		text-align: start;
+	}
+
+	.verify-card__resend-label {
+		font-size: 0.82rem;
+		font-weight: 600;
+		color: var(--text-secondary);
+	}
+
+	.verify-card__resend-row {
+		display: flex;
+		flex-direction: column;
+		gap: $space-2;
+
+		@include respond-to('sm') {
+			flex-direction: row;
+		}
+	}
+
+	.verify-card__input {
+		flex: 1;
+		min-inline-size: 0;
+		padding: 0.65rem 0.9rem;
+		border-radius: $radius-md;
+		background: var(--surface-canvas);
+		border: 1px solid var(--border-strong);
+		color: var(--text-primary);
+		font-size: 0.9rem;
+
+		&:focus-visible {
+			outline: 2px solid var(--color-focus-ring);
+			outline-offset: 2px;
+		}
+	}
+
+	.verify-card__feedback {
+		font-size: 0.84rem;
+		line-height: 1.5;
+		padding: $space-2 $space-3;
+		border-radius: $radius-sm;
+
+		&--success {
+			background: rgba(16, 185, 129, 0.12);
+			color: var(--status-success);
+			border: 1px solid rgba(16, 185, 129, 0.25);
+		}
+
+		&--error {
+			background: rgba(239, 68, 68, 0.12);
+			color: var(--status-danger);
+			border: 1px solid rgba(239, 68, 68, 0.25);
+		}
+	}
+}
+
+@keyframes verify-spin {
+	from {
+		transform: rotate(0deg);
+	}
+	to {
+		transform: rotate(360deg);
+	}
+}

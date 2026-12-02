@@ -4,6 +4,7 @@ import type { NavGroup } from '@/types/navigation.types';
 export const APP_ROUTES = {
 	HOME: '/',
 	LOGIN: '/login',
+	VERIFY_EMAIL: '/verify-email',
 	UNAUTHORIZED: '/unauthorized',
 	DASHBOARD: '/dashboard',
 	PRODUCTS: '/products',
@@ -21,6 +22,7 @@ export const APP_ROUTES = {
 
 export const PUBLIC_ROUTES: readonly string[] = [
 	APP_ROUTES.LOGIN,
+	APP_ROUTES.VERIFY_EMAIL,
 	APP_ROUTES.UNAUTHORIZED,
 ];
 
@@ -29,6 +31,8 @@ export const API_ENDPOINTS = {
 		LOGIN: '/auth/login',
 		LOGOUT: '/auth/logout',
 		REFRESH: '/auth/refresh',
+		VERIFY_EMAIL: '/auth/verify-email',
+		RESEND_VERIFICATION: '/auth/resend-verification',
 	},
 	USERS: {
 		ME: '/users/me',
