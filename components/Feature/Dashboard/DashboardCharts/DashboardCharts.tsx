@@ -56,8 +56,20 @@ const CHART_TOOLTIP_STYLE = {
 	backgroundColor: 'var(--surface-elevated)',
 	border: '1px solid var(--border-strong)',
 	borderRadius: '0.75rem',
+	boxShadow: '0 12px 30px rgba(0, 0, 0, 0.45)',
 	color: 'var(--text-primary)',
 	fontSize: '0.82rem',
+	padding: '0.5rem 0.75rem',
+};
+
+const CHART_TOOLTIP_WRAPPER_STYLE = {
+	zIndex: 20,
+	pointerEvents: 'none' as const,
+};
+
+const CHART_TOOLTIP_ITEM_STYLE = {
+	color: 'var(--text-primary)',
+	fontWeight: 600,
 };
 
 function RevenueTrendWidget({
@@ -159,6 +171,8 @@ function RevenueTrendWidget({
 								return [formatNumber(numeric), 'Orders'];
 							}}
 							contentStyle={CHART_TOOLTIP_STYLE}
+							wrapperStyle={CHART_TOOLTIP_WRAPPER_STYLE}
+							itemStyle={CHART_TOOLTIP_ITEM_STYLE}
 						/>
 						<Area
 							type="monotone"
@@ -237,6 +251,12 @@ function OrderStatusMixWidget({
 					role="img"
 					aria-label={`Order status donut chart totaling ${totalOrdersCount} orders`}
 				>
+					<div className="status-donut__center">
+						<span className="status-donut__total">
+							{formatNumber(totalOrdersCount)}
+						</span>
+						<span className="status-donut__caption">Orders</span>
+					</div>
 					<ResponsiveContainer width="100%" height={200}>
 						<PieChart>
 							<Pie
@@ -257,20 +277,16 @@ function OrderStatusMixWidget({
 								))}
 							</Pie>
 							<Tooltip
-								formatter={(value: unknown) => [
+								formatter={(value: unknown, name: unknown) => [
 									formatNumber(Number(value ?? 0)),
-									'Orders',
+									String(name ?? 'Orders'),
 								]}
 								contentStyle={CHART_TOOLTIP_STYLE}
+								wrapperStyle={CHART_TOOLTIP_WRAPPER_STYLE}
+								itemStyle={CHART_TOOLTIP_ITEM_STYLE}
 							/>
 						</PieChart>
 					</ResponsiveContainer>
-					<div className="status-donut__center">
-						<span className="status-donut__total">
-							{formatNumber(totalOrdersCount)}
-						</span>
-						<span className="status-donut__caption">Orders</span>
-					</div>
 				</div>
 
 				<ul className="status-donut__legend">
@@ -374,7 +390,11 @@ function CategoryInventoryWidget({
 							tickLine={false}
 							allowDecimals={false}
 						/>
-						<Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
+						<Tooltip
+							contentStyle={CHART_TOOLTIP_STYLE}
+							wrapperStyle={CHART_TOOLTIP_WRAPPER_STYLE}
+							itemStyle={CHART_TOOLTIP_ITEM_STYLE}
+						/>
 						<Bar
 							dataKey="productCount"
 							name="Products"
