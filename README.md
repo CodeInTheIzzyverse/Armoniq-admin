@@ -4,10 +4,10 @@
 
 > Administrative web application for managing the Armoniq music store ecommerce platform, built with Next.js, React, TypeScript, SCSS, and pnpm.
 
-**Status:** In Development  
+**Status:** Production Ready  
 **Platform:** Web Application  
 **Language:** TypeScript  
-**Repository:** [GitHub](https://github.com/Isa-Bedoya-UdeA/Armoniq-admin)
+**Repository:** [GitHub](https://github.com/CodeInTheIzzyverse/Armoniq-admin)
 
 ## Overview
 
@@ -211,20 +211,6 @@ pnpm start
 ![Admin dashboard mobile](docs/assets/screenshots/dashboard-mobile.png)
 
 ![Product management mobile](docs/assets/screenshots/products-mobile.png)
-
-> Screenshots are placeholders and should be replaced with real captures as development progresses.
-
-## Demo
-
-Store the Admin demo video under:
-
-```text
-docs/assets/demo/
-```
-
-Example:
-
-![Admin demo](docs/assets/demo/admin-demo.mp4)
 
 ## Development
 
