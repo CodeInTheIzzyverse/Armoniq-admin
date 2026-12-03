@@ -141,7 +141,7 @@ The Admin also requires access to a running/deployed Armoniq API.
 ### Clone the Repository
 
 ```bash
-git clone https://github.com/Isa-Bedoya-UdeA/Armoniq-admin.git
+git clone https://github.com/CodeInTheIzzyverse/Armoniq-admin.git
 cd Armoniq-admin
 ```
 
@@ -169,7 +169,7 @@ For configuration and related backend services, consult:
 
 - [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md)
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
-- API documentation in the [`Armoniq API`](https://github.com/Isa-Bedoya-UdeA/Armoniq-api) repository.
+- API documentation in the [`Armoniq API`](https://github.com/CodeInTheIzzyverse/Armoniq-api) repository.
 
 ### Run the Application
 
