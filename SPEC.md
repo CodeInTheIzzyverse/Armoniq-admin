@@ -258,35 +258,13 @@ The MVP includes:
 - CI/CD.
 - Vercel deployment.
 
-## 7. Important Features
+## 7. Scope Completion
 
-If time allows, prioritize:
+The feature set listed in Section 6 defines the completed Admin scope. This specification does not track additional planned features.
 
-- Advanced dashboard analytics.
-- Drag-and-drop banner/slide ordering.
-- Advanced data-table filtering.
-- Bulk product operations.
-- Bulk order operations.
-- Rich blog editor.
-- Audit log visualization.
-- Better media management.
-- Advanced user search.
-- Export functionality.
+## 8. Additional Work
 
-## 8. Stretch Features
-
-Optional enhancements:
-
-- CSV product import/export.
-- CSV order export.
-- Scheduled blog publishing.
-- Bulk image operations.
-- Inventory alerts.
-- Advanced analytics.
-- Product variant management.
-- Coupon management.
-- Notification center.
-- Real-time administrative notifications.
+No additional enhancement backlog is maintained for this completed application.
 
 ## 9. Out of Scope
 
@@ -322,7 +300,7 @@ Optional enhancements:
 - Quality tooling includes ESLint, Prettier, Husky, lint-staged, Commitlint, and SonarCloud.
 - CI/CD must use GitHub Actions.
 - Deployment is independent from the API and Storefront.
-- Planned deployment platform: Vercel.
+- Production deployment platform: Vercel.
 
 ## 11. Technology Stack
 

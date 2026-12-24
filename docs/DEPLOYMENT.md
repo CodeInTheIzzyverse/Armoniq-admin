@@ -38,11 +38,11 @@ Open `http://localhost:3001/login` and sign in with an `ADMIN` account configure
 
 | Variable | Required | Type in Vercel | Default | Example (Production) | Description |
 | --- | --- | --- | --- | --- | --- |
-| `NEXT_PUBLIC_API_URL` | **Yes** | Config | `http://localhost:4000` | `https://api.armoniq.com` | Base origin of the Armoniq API (with or without `/api/v1`; normalized automatically by `lib/env.ts`) |
+| `NEXT_PUBLIC_API_URL` | **Yes** | Config | `http://localhost:4000` | `https://armoniq-api.onrender.com` | Base origin of the Armoniq API (with or without `/api/v1`; normalized automatically by `lib/env.ts`) |
 | `NEXT_PUBLIC_APP_NAME` | No | Config | `Armoniq Admin` | `Armoniq Admin` | Display name used across UI headers and metadata |
 | `NEXT_PUBLIC_APP_VERSION` | No | Config | `0.1.0` | `1.0.0` | Release version badge shown in sidebar/footer |
 | `NEXT_PUBLIC_STORE_CURRENCY` | No | Config | `USD` | `COP` or `USD` | Default 3-letter ISO-4217 currency code for admin formatters |
-| `NEXT_PUBLIC_SITE_URL` | No | Config | `http://localhost:3001` | `https://admin.armoniq.com` | Canonical origin of the Admin console |
+| `NEXT_PUBLIC_SITE_URL` | No | Config | `http://localhost:3001` | `https://armoniq-admin.vercel.app` | Canonical origin of the Admin console |
 | `PORT` | Local only | N/A | `3001` | — | Local dev/E2E port (ignored by Vercel) |
 
 ### CI/CD Repository Secrets (GitHub Actions)
@@ -104,11 +104,11 @@ Optional `workflow_dispatch` workflow allowing manual `preview` or `production` 
    - **Build Command:** `pnpm build`
    - **Node.js Version:** `24.x` (in Project Settings → General)
 4. Add the **Environment Variables** in **Project Settings → Environment Variables** (as `Config` values):
-   - `NEXT_PUBLIC_API_URL` = your deployed Armoniq API URL (e.g. `https://api.armoniq.com`)
+   - `NEXT_PUBLIC_API_URL` = `https://armoniq-api.onrender.com`
    - `NEXT_PUBLIC_STORE_CURRENCY` = `COP` (or `USD`)
    - `NEXT_PUBLIC_APP_NAME` = `Armoniq Admin`
    - `NEXT_PUBLIC_APP_VERSION` = `1.0.0`
-   - `NEXT_PUBLIC_SITE_URL` = your production admin URL (e.g. `https://admin.armoniq.com`)
+   - `NEXT_PUBLIC_SITE_URL` = `https://armoniq-admin.vercel.app`
 5. Click **Deploy**. Every subsequent PR generates a Preview URL and merges to `main` deploy automatically to Production.
 6. *(Recommended)* Enable **Deployment Checks** in Vercel so production promotion waits for the GitHub Actions CI pipeline to pass.
 
@@ -138,7 +138,7 @@ vercel rollback <deployment-url-or-id>
 - **Search Engine Exclusion:** Both [`vercel.json`](../vercel.json) and [`next.config.ts`](../next.config.ts) emit `X-Robots-Tag: noindex, nofollow, noarchive` so the administrative console is never indexed by search engines.
 - **Security Headers:** HSTS (`max-age=63072000; includeSubDomains; preload`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and restrictive `Permissions-Policy` are enabled on every route.
 - **CORS & HttpOnly Cookies (Armoniq API):** Because the Admin sends `withCredentials: true` on Axios requests:
-  - Add your exact Vercel Production URL (and custom domain, e.g. `https://admin.armoniq.com`) to the Armoniq API's `CORS_ORIGINS` / allowed origins whitelist.
+  - Include `https://armoniq-admin.vercel.app` in the Armoniq API's `FRONTEND_URLS` allowlist.
   - Ensure the Armoniq API sets auth cookies with `HttpOnly; Secure; SameSite=None` when Admin and API are served on different top-level domains (e.g. `*.vercel.app` ↔ `*.onrender.com`), or `SameSite=Lax; Secure` when sharing a root domain (`admin.armoniq.com` ↔ `api.armoniq.com`).
 - **Cloudinary Media Uploads:** Uploads request short-lived signed parameters from `POST /api/v1/media/signature` on the Armoniq API; no Cloudinary API secret ever exists in the Admin deployment.
 

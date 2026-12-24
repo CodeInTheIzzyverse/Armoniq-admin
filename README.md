@@ -7,7 +7,7 @@
 **Status:** Production Ready  
 **Platform:** Web Application  
 **Language:** TypeScript  
-**Repository:** [GitHub](https://github.com/CodeInTheIzzyverse/Armoniq-admin)
+**Repository:** [GitHub](https://github.com/CodeInTheIzzyverse/Armoniq-admin) · **Production:** [armoniq-admin.vercel.app](https://armoniq-admin.vercel.app/)
 
 ## Overview
 
@@ -254,7 +254,7 @@ The Admin uses:
 - Testing Library User Event.
 - Playwright.
 
-Testing should cover:
+Automated tests cover:
 
 - UI components.
 - Forms.
@@ -279,7 +279,7 @@ pnpm build
 
 ## CI/CD
 
-GitHub Actions should validate:
+The GitHub Actions workflow validates:
 
 1. Dependency installation.
 2. Linting.
@@ -301,7 +301,7 @@ Administrative routes and actions must require appropriate authorization from th
 
 ## Deployment
 
-The Admin is intended to be independently deployed on Vercel.
+The Admin is deployed independently on Vercel at [armoniq-admin.vercel.app](https://armoniq-admin.vercel.app/).
 
 Deployment configuration and environment requirements are documented in the project documentation and the API integration documentation.
 
