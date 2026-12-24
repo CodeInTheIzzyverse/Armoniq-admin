@@ -7,7 +7,8 @@
 **Status:** Production Ready  
 **Platform:** Web Application  
 **Language:** TypeScript  
-**Repository:** [GitHub](https://github.com/CodeInTheIzzyverse/Armoniq-admin) · **Production:** [armoniq-admin.vercel.app](https://armoniq-admin.vercel.app/)
+**Repository:** [GitHub](https://github.com/CodeInTheIzzyverse/Armoniq-admin)  
+**Production:** [armoniq-admin.vercel.app](https://armoniq-admin.vercel.app/)
 
 ## Overview
 
