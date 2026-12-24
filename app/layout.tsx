@@ -1,22 +1,22 @@
 import '@/styles/global.scss';
 import type { ReactNode } from 'react';
 import type { Metadata, Viewport } from 'next';
-import { JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import localFont from 'next/font/local';
 import { BRAND } from '@/constants/brand';
 import { AppProviders } from '@/components/Providers/AppProviders';
 import { AdminShell } from '@/components/Layout/AdminShell/AdminShell';
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const plusJakartaSans = localFont({
+	src: './fonts/plus-jakarta-sans-latin.woff2',
 	variable: '--font-plus-jakarta',
-	subsets: ['latin'],
-	weight: ['400', '500', '600', '700', '800'],
+	weight: '200 800',
 	display: 'swap',
 });
 
-const jetBrainsMono = JetBrains_Mono({
+const jetBrainsMono = localFont({
+	src: './fonts/jetbrains-mono-latin.woff2',
 	variable: '--font-jetbrains-mono',
-	subsets: ['latin'],
-	weight: ['400', '500', '600', '700'],
+	weight: '100 800',
 	display: 'swap',
 });
 
